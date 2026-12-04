@@ -1,20 +1,80 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Container, Row, Col, Card, CardBody, Form, FormGroup, Label, Input, Button, Alert, Spinner } from 'reactstrap';
 import { CheckCircle2, Upload, AlertCircle, Copy, Check, ArrowLeft, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
+
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+const MAX_INPUT_IMAGE_BYTES = 20 * 1024 * 1024;
+
+async function canvasToJpegFile(
+    bitmap: ImageBitmap,
+    originalName: string,
+    maxDimension: number,
+    quality: number
+): Promise<File | null> {
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+    const targetWidth = Math.max(1, Math.round(bitmap.width * scale));
+    const targetHeight = Math.max(1, Math.round(bitmap.height * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, targetWidth, targetHeight);
+    ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/jpeg', quality)
+    );
+    if (!blob) return null;
+
+    const baseName = originalName.replace(/\.[^.]+$/, '') || 'comprobante';
+    return new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' });
+}
+
+async function compressReceiptImage(file: File): Promise<File> {
+    if (!file.type.startsWith('image/') || file.size <= 400 * 1024) {
+        return file;
+    }
+
+    try {
+        const bitmap = await createImageBitmap(file);
+        try {
+            const firstPass = await canvasToJpegFile(bitmap, file.name, 1600, 0.82);
+            if (firstPass && firstPass.size <= 3.8 * 1024 * 1024) {
+                return firstPass.size < file.size ? firstPass : file;
+            }
+            const secondPass = await canvasToJpegFile(bitmap, file.name, 1280, 0.72);
+            if (secondPass) {
+                return secondPass.size < file.size ? secondPass : file;
+            }
+            return firstPass || file;
+        } finally {
+            bitmap.close();
+        }
+    } catch {
+        return file;
+    }
+}
 
 function ReportarPagoForm() {
     const searchParams = useSearchParams();
     const ciParam = searchParams.get('ci') || '';
 
     const [cedula, setCedula] = useState(ciParam);
+    const initializedCiRef = useRef(Boolean(ciParam));
     const [cantidadMeses, setCantidadMeses] = useState<number>(1);
     const [observaciones, setObservaciones] = useState('');
     const [file, setFile] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+    const [compressing, setCompressing] = useState(false);
 
     const [loading, setLoading] = useState(false);
     const [successData, setSuccessData] = useState<{
@@ -28,10 +88,19 @@ function ReportarPagoForm() {
     const [copiedAccount, setCopiedAccount] = useState(false);
 
     useEffect(() => {
-        if (ciParam && !cedula) {
+        if (!initializedCiRef.current && ciParam) {
             setCedula(ciParam);
+            initializedCiRef.current = true;
         }
-    }, [ciParam, cedula]);
+    }, [ciParam]);
+
+    useEffect(() => {
+        return () => {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+        };
+    }, [previewUrl]);
 
     const montoTotal = cantidadMeses * 140;
 
@@ -41,7 +110,7 @@ function ReportarPagoForm() {
         setTimeout(() => setCopiedAccount(false), 2500);
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selected = e.target.files?.[0];
         if (!selected) {
             setFile(null);
@@ -49,18 +118,43 @@ function ReportarPagoForm() {
             return;
         }
 
-        if (selected.size > 6 * 1024 * 1024) {
-            setErrorMessage('El archivo no debe superar los 6 MB.');
+        const isImage = selected.type.startsWith('image/');
+        if (!isImage && selected.size > MAX_UPLOAD_BYTES) {
+            setErrorMessage('El archivo PDF supera los 4 MB. Por favor subí un PDF más liviano o una captura de pantalla.');
+            setFile(null);
+            setPreviewUrl(null);
+            return;
+        }
+
+        if (isImage && selected.size > MAX_INPUT_IMAGE_BYTES) {
+            setErrorMessage('La imagen seleccionada supera los 20 MB.');
             setFile(null);
             setPreviewUrl(null);
             return;
         }
 
         setErrorMessage(null);
-        setFile(selected);
+        let readyFile = selected;
 
-        if (selected.type.startsWith('image/')) {
-            const url = URL.createObjectURL(selected);
+        if (isImage) {
+            setCompressing(true);
+            try {
+                readyFile = await compressReceiptImage(selected);
+            } finally {
+                setCompressing(false);
+            }
+        }
+
+        if (readyFile.size > MAX_UPLOAD_BYTES) {
+            setErrorMessage('El comprobante sigue superando los 4 MB tras optimizarlo. Probá con una captura de pantalla más liviana.');
+            setFile(null);
+            setPreviewUrl(null);
+            return;
+        }
+
+        setFile(readyFile);
+        if (readyFile.type.startsWith('image/')) {
+            const url = URL.createObjectURL(readyFile);
             setPreviewUrl(url);
         } else {
             setPreviewUrl(null);
@@ -95,6 +189,15 @@ function ReportarPagoForm() {
                 body: formData,
             });
 
+            if (res.status === 413) {
+                throw new Error('El archivo es demasiado pesado para enviarse. Probá con una captura más liviana o un PDF menor a 4 MB.');
+            }
+
+            const contentType = res.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                throw new Error('El servidor devolvió una respuesta inesperada. Por favor reintentá en unos instantes.');
+            }
+
             const data = await res.json();
 
             if (!res.ok || !data.success) {
@@ -108,8 +211,9 @@ function ReportarPagoForm() {
                 montoTotal: data.montoTotal,
                 periodosDetalle: data.periodosDetalle,
             });
-        } catch (err: any) {
-            setErrorMessage(err.message || 'Error de conexión. Por favor reintentá.');
+        } catch (err: unknown) {
+            const message = err instanceof Error ? err.message : 'Error de conexión. Por favor reintentá.';
+            setErrorMessage(message);
         } finally {
             setLoading(false);
         }
@@ -298,7 +402,7 @@ function ReportarPagoForm() {
                                                     type="file"
                                                     accept="image/*,application/pdf"
                                                     onChange={handleFileChange}
-                                                    disabled={loading}
+                                                    disabled={loading || compressing}
                                                     className="d-none"
                                                 />
                                                 <Button
@@ -307,10 +411,14 @@ function ReportarPagoForm() {
                                                     outline
                                                     size="sm"
                                                     onClick={() => document.getElementById('fileInput')?.click()}
-                                                    disabled={loading}
+                                                    disabled={loading || compressing}
                                                     className="px-3"
                                                 >
-                                                    {file ? 'Cambiar archivo seleccionado' : 'Seleccionar Foto / Archivo'}
+                                                    {compressing
+                                                        ? 'Optimizando imagen...'
+                                                        : file
+                                                          ? 'Cambiar archivo seleccionado'
+                                                          : 'Seleccionar Foto / Archivo'}
                                                 </Button>
 
                                                 {file && (
@@ -358,7 +466,7 @@ function ReportarPagoForm() {
                                             color="primary"
                                             size="lg"
                                             block
-                                            disabled={loading || !file}
+                                            disabled={loading || compressing || !file}
                                             className="fw-bold py-2.5 shadow-sm"
                                             style={{ backgroundColor: '#002B49', borderColor: '#002B49' }}
                                         >

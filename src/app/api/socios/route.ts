@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSql } from '@/lib/db';
 import { sendEmail } from '@/lib/email';
+import { getSiteUrl } from '@/lib/siteUrl';
 import { sociosSchema } from '@/lib/validations';
 import fs from 'fs';
 import path from 'path';
@@ -145,7 +146,7 @@ export async function POST(request: NextRequest) {
             });
         }
 
-        const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://circulopolicialsj.com';
+        const siteUrl = getSiteUrl();
 
         // 2. Enviar email de confirmación al solicitante
         await sendEmail({

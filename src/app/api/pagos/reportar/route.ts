@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSql } from '@/lib/db';
-import { sendEmail } from '@/lib/email';
+import { sendEmail, EmailAttachment } from '@/lib/email';
+import { getSiteUrl } from '@/lib/siteUrl';
 import { calcularCoberturaPago } from '@/lib/periodos';
 import fs from 'fs';
 import path from 'path';
 
 export const runtime = 'nodejs';
+
+const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024;
 
 export async function POST(request: NextRequest) {
     const sql = getSql();
@@ -31,10 +34,10 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Límite de 6MB para evitar problemas con Gmail SMTP
-        if (file.size > 6 * 1024 * 1024) {
+        // Límite de 4MB para respetar el payload máximo de Vercel Functions (4.5MB) y Gmail SMTP
+        if (file.size > MAX_FILE_SIZE_BYTES) {
             return NextResponse.json(
-                { error: 'El archivo adjunto supera los 6MB. Por favor, subí una captura más liviana.' },
+                { error: 'El archivo adjunto supera los 4 MB. Por favor, subí una captura más liviana o un PDF menor a 4 MB.' },
                 { status: 400 }
             );
         }
@@ -42,45 +45,21 @@ export async function POST(request: NextRequest) {
         const cantidadMeses = Math.max(1, Math.min(24, parseInt(cantidadMesesRaw, 10) || 1));
         const montoTotal = cantidadMeses * 140;
 
-        // Asegurar columna pagado_hasta en socios y columnas de períodos en pagos_transferencia
-        await sql`
-            ALTER TABLE socios ADD COLUMN IF NOT EXISTS pagado_hasta VARCHAR(7)
-        `;
-
-        await sql`
-            CREATE TABLE IF NOT EXISTS pagos_transferencia (
-                id SERIAL PRIMARY KEY,
-                cedula VARCHAR(50) NOT NULL,
-                socio_id INTEGER,
-                nombre VARCHAR(255),
-                monto NUMERIC(10, 2) DEFAULT 140.00,
-                cantidad_meses INTEGER DEFAULT 1,
-                periodo_desde VARCHAR(7),
-                periodo_hasta VARCHAR(7),
-                periodos_detalle TEXT,
-                archivo_nombre VARCHAR(255),
-                archivo_tamano INTEGER,
-                observaciones TEXT,
-                estado VARCHAR(50) DEFAULT 'pendiente',
-                confirmado_at TIMESTAMP WITH TIME ZONE,
-                created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-            )
-        `;
-
-        await sql`ALTER TABLE pagos_transferencia ADD COLUMN IF NOT EXISTS cantidad_meses INTEGER DEFAULT 1`;
-        await sql`ALTER TABLE pagos_transferencia ADD COLUMN IF NOT EXISTS periodo_desde VARCHAR(7)`;
-        await sql`ALTER TABLE pagos_transferencia ADD COLUMN IF NOT EXISTS periodo_hasta VARCHAR(7)`;
-        await sql`ALTER TABLE pagos_transferencia ADD COLUMN IF NOT EXISTS periodos_detalle TEXT`;
-        await sql`ALTER TABLE pagos_transferencia ADD COLUMN IF NOT EXISTS confirmado_at TIMESTAMP WITH TIME ZONE`;
-
-        // Buscar si existe en el padrón de socios
-        const sociosEncontrados = await sql`
-            SELECT id, nombre, email, telefono, pagado_hasta FROM socios 
-            WHERE cedula = ${cleanCedula} 
-               OR CONCAT(cedula, COALESCE(digito_verificador, '')) = ${cleanCedula}
-               OR cedula = ${cleanCedula.slice(0, -1)}
-            LIMIT 1
-        `;
+        // Buscar si existe en el padrón de socios (omitimos slice(0, -1) cuando tiene 6 dígitos)
+        const sociosEncontrados = cleanCedula.length >= 7
+            ? await sql`
+                SELECT id, nombre, email, telefono, pagado_hasta FROM socios
+                WHERE REGEXP_REPLACE(cedula, '[^0-9]', '', 'g') = ${cleanCedula}
+                   OR CONCAT(REGEXP_REPLACE(cedula, '[^0-9]', '', 'g'), COALESCE(digito_verificador, '')) = ${cleanCedula}
+                   OR REGEXP_REPLACE(cedula, '[^0-9]', '', 'g') = ${cleanCedula.slice(0, -1)}
+                LIMIT 1
+            `
+            : await sql`
+                SELECT id, nombre, email, telefono, pagado_hasta FROM socios
+                WHERE REGEXP_REPLACE(cedula, '[^0-9]', '', 'g') = ${cleanCedula}
+                   OR CONCAT(REGEXP_REPLACE(cedula, '[^0-9]', '', 'g'), COALESCE(digito_verificador, '')) = ${cleanCedula}
+                LIMIT 1
+            `;
 
         const socio = sociosEncontrados.length > 0 ? sociosEncontrados[0] : null;
         const nombreSocio = socio?.nombre || 'Socio No Registrado en Padrón';
@@ -89,50 +68,26 @@ export async function POST(request: NextRequest) {
         // Calcular períodos sugeridos a cubrir a partir de su último mes pagado
         const cobertura = calcularCoberturaPago(socio?.pagado_hasta, cantidadMeses);
 
-        // Registrar en base de datos en estado 'pendiente' (esperando confirmación del Admin)
-        await sql`
-            INSERT INTO pagos_transferencia 
-            (
-                cedula, socio_id, nombre, monto, cantidad_meses,
-                periodo_desde, periodo_hasta, periodos_detalle,
-                archivo_nombre, archivo_tamano, observaciones, estado
-            )
-            VALUES 
-            (
-                ${cleanCedula}, 
-                ${socioId}, 
-                ${nombreSocio}, 
-                ${montoTotal}, 
-                ${cantidadMeses},
-                ${cobertura.periodoDesde},
-                ${cobertura.periodoHasta},
-                ${cobertura.periodosDetalle},
-                ${file.name || 'comprobante.jpg'}, 
-                ${file.size}, 
-                ${observaciones.trim() || null},
-                'pendiente'
-            )
-        `;
-
         // Convertir archivo a Buffer para adjuntar en el correo
         const arrayBuffer = await file.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
 
         const emailDestino = process.env.CONTACT_EMAIL || 'sanjosecirculopolicial@gmail.com';
-        const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://circulopolicialsj.com';
+        const siteUrl = getSiteUrl();
         const fechaActual = new Date().toLocaleDateString('es-UY', {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
             hour: '2-digit',
             minute: '2-digit',
+            timeZone: 'America/Montevideo',
         });
 
         const logoPath = path.join(process.cwd(), 'public', 'images', 'logo-email.png');
         const hasLogo = fs.existsSync(logoPath);
         const logoBuffer = hasLogo ? fs.readFileSync(logoPath) : null;
 
-        const adminAttachments: any[] = [
+        const adminAttachments: EmailAttachment[] = [
             {
                 filename: file.name || `transferencia-${cleanCedula}.jpg`,
                 content: buffer,
@@ -150,8 +105,8 @@ export async function POST(request: NextRequest) {
 
         const etiquetaMeses = cantidadMeses === 1 ? '1 mes ($ 140)' : `${cantidadMeses} meses ($ ${montoTotal})`;
 
-        // Enviar correo a la administración con el archivo adjunto
-        await sendEmail({
+        // Enviar correo a la administración con el archivo adjunto ANTES de registrar como pendiente
+        const adminEmailResult = await sendEmail({
             to: emailDestino,
             subject: `Comprobante BROU Pendiente (${etiquetaMeses}) - C.I. ${cleanCedula} - ${nombreSocio}`,
             text: `Se ha recibido un nuevo comprobante de pago por transferencia bancaria.\n\nSocio: ${nombreSocio}\nCédula: ${cleanCedula}\nCuotas declaradas: ${etiquetaMeses}\nPeríodos a cubrir: ${cobertura.periodosDetalle}\nFecha: ${fechaActual}\nObservaciones: ${observaciones || 'Ninguna'}\nArchivo: ${file.name} (${(file.size / 1024).toFixed(1)} KB)\n\nPodés confirmar este pago en 1 clic ingresando a: ${siteUrl}/admin/pagos`,
@@ -199,10 +154,46 @@ export async function POST(request: NextRequest) {
             attachments: adminAttachments,
         });
 
-        // Si el socio tiene email registrado, enviar acuse de recibo
+        if (!adminEmailResult.success) {
+            console.error('Fallo SMTP al remitir comprobante de pago a administración:', adminEmailResult.error);
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'No pudimos remitir tu comprobante por correo en este momento. Por favor reintentá en unos minutos o envialo por email a sanjosecirculopolicial@gmail.com.',
+                },
+                { status: 502 }
+            );
+        }
+
+        // Registrar en base de datos en estado 'pendiente' solo cuando el correo a administración salió con éxito
+        await sql`
+            INSERT INTO pagos_transferencia
+            (
+                cedula, socio_id, nombre, monto, cantidad_meses,
+                periodo_desde, periodo_hasta, periodos_detalle,
+                archivo_nombre, archivo_tamano, observaciones, estado
+            )
+            VALUES
+            (
+                ${cleanCedula},
+                ${socioId},
+                ${nombreSocio},
+                ${montoTotal},
+                ${cantidadMeses},
+                ${cobertura.periodoDesde},
+                ${cobertura.periodoHasta},
+                ${cobertura.periodosDetalle},
+                ${file.name || 'comprobante.jpg'},
+                ${file.size},
+                ${observaciones.trim() || null},
+                'pendiente'
+            )
+        `;
+
+        // Si el socio tiene email registrado, enviar acuse de recibo (best-effort)
         if (socio?.email) {
             try {
-                const ackAttachments: any[] = [];
+                const ackAttachments: EmailAttachment[] = [];
                 if (logoBuffer) {
                     ackAttachments.push({
                         filename: 'logo-circulo.png',
@@ -288,10 +279,11 @@ export async function POST(request: NextRequest) {
             periodosDetalle: cobertura.periodosDetalle,
         });
 
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error('Error al reportar pago por transferencia:', error);
+        const message = error instanceof Error ? error.message : 'Error interno al procesar el comprobante';
         return NextResponse.json(
-            { error: error.message || 'Error interno al procesar el comprobante' },
+            { error: message },
             { status: 500 }
         );
     }

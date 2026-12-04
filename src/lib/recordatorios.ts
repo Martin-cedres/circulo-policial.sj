@@ -1,4 +1,5 @@
-import { sendEmail } from '@/lib/email';
+import { sendEmail, EmailAttachment } from '@/lib/email';
+import { getSiteUrl } from '@/lib/siteUrl';
 import {
     formatearListaMesesTexto,
     formatearPeriodoLargo,
@@ -16,12 +17,16 @@ export interface SocioRecordatorio {
 }
 
 export async function enviarRecordatorioCuota(socio: SocioRecordatorio) {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://circulopolicialsj.com';
+    const siteUrl = getSiteUrl();
     const cleanCedula = socio.cedula.replace(/\D/g, '');
     const dv = socio.digito_verificador ? `-${socio.digito_verificador}` : '';
     const linkReporte = `${siteUrl}/reportar-pago?ci=${cleanCedula}`;
 
-    const mesActual = new Date().toLocaleDateString('es-UY', { month: 'long', year: 'numeric' });
+    const mesActual = new Date().toLocaleDateString('es-UY', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'America/Montevideo',
+    });
     const mesCapitalizado = mesActual.charAt(0).toUpperCase() + mesActual.slice(1);
 
     const subject = `Recordatorio de Cuota Social (${mesCapitalizado}) - Círculo Policial San José`;
@@ -132,11 +137,9 @@ export async function enviarRecordatorioCuota(socio: SocioRecordatorio) {
                 </div>
             </div>
         </div>
-            </div>
-        </div>
     `;
 
-    const attachments: any[] = [];
+    const attachments: EmailAttachment[] = [];
     if (logoBuffer) {
         attachments.push({
             filename: 'logo-circulo.png',
@@ -184,7 +187,7 @@ export async function enviarConfirmacionAcreditacionPago({
     const dv = socio.digito_verificador ? `-${socio.digito_verificador}` : '';
     const mesesTexto = formatearListaMesesTexto(periodosLista);
     const avisoDetalle = obtenerDetalleProximoAviso(periodoHasta);
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://circulopolicialsj.com';
+    const siteUrl = getSiteUrl();
 
     const subject = `Confirmación de Cuota Acreditada (${mesesTexto}) - Círculo Policial San José`;
 
@@ -293,11 +296,9 @@ export async function enviarConfirmacionAcreditacionPago({
                 </div>
             </div>
         </div>
-            </div>
-        </div>
     `;
 
-    const attachments: any[] = [];
+    const attachments: EmailAttachment[] = [];
     if (logoBuffer) {
         attachments.push({
             filename: 'logo-circulo.png',

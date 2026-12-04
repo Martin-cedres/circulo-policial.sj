@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSql } from '@/lib/db';
 import { sendEmail } from '@/lib/email';
+import { getSiteUrl } from '@/lib/siteUrl';
 import fs from 'fs';
 import path from 'path';
 
@@ -256,7 +257,7 @@ export async function POST(request: NextRequest) {
 
             // Enviar email de bienvenida al socio si enviarEmail === true y tiene email
             if (enviarEmail && emailFinal) {
-                const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://circulopolicialsj.com';
+                const siteUrl = getSiteUrl();
                 const ciFormateada = `${parseInt(cedula, 10).toLocaleString('es-UY')}-${digito_verificador}`;
 
                 let pagoInfoHtml = '';

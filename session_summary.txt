@@ -1302,3 +1302,26 @@ px tsc --noEmit (exit code 0).
   - En `neondb`: creados índices B-Tree (`idx_posts_slug`, `idx_posts_created_at`, `idx_pagos_transferencia_socio_estado`, `idx_socios_estado_metodo`, `idx_convenios_visible_destacado`, `idx_membership_requests_aprobado`) y ejecutado `VACUUM ANALYZE`.
 - **Deploy a GitHub y Vercel (2026-11-27)**:
   - Commit y push de las optimizaciones de consumo Neon Postgres (`unstable_cache` + `React.cache`, eliminación de DDL/subqueries en `GET`, carga única con filtrado en memoria en `/admin/socios`).
+
+
+---
+### Sesión: Análisis Comparativo Retenciones Jefatura Noviembre 2026 (2026-12-03)
+- Comparado CSV de Noviembre 2026 (`01/11/2026`, hecho `24/11/2026`) contra Octubre 2026 (`01/10/2026`), TXT enviado (`514 10 2026.txt`), histórico Jun–Sep 2026 y padrón en Neon DB (`socios`, `descuento_presupuestos_detalle` presupuesto #5, `pagos_transferencia`, `membership_requests`).
+- Totales Noviembre 2026: 99 registros ($13.860 a descontar), 86 descontados ($12.040), 13 no descontados ($1.820). Coincidencia 100% (99/99) con `514 10 2026.txt`.
+- Bajas efectivas respecto a Octubre (2): `42513805` GONZÁLEZ, MIRTHA y `52418679` FERREIRA, MELANY (ambas ya de baja en BD desde el 30/09/2026).
+- Alerta de baja reciente: `53862748` CUENCA, LARA descontó $140 en noviembre pero fue dada de baja en BD el 23/11/2026 (ya excluida del Presupuesto #5).
+- No descontados (13 = $1.820): 3 nuevos en noviembre (`41254616` MORALES DAIANA, `39056955` ESPINELLI WALTER, `49353725` DÍAZ MAXIMILIANO), 3 reincidentes recientes (`49107619` PINTOS CARLOS, `38451071` ANTOGNAZZA RAUL, `43078161` TRIVEL ANDREA) y 7 crónicos sin descuento desde junio (`32275562`, `41716214`, `43060423`, `44554944`, `45311414`, `47532755`, `57470692`). Ninguno registra pagos por transferencia.
+
+---
+### Sesión: Exportación Excel y PDF de Retenciones Noviembre 2026 (2026-12-03)
+- Generado `c:\Users\LENOVO\Downloads\Informe_Retenciones_Noviembre_2026.xlsx` (2 hojas: `Novedades Nov 2026` con 17 filas incluyendo a `HERNANDEZ, MARIA`, y `Resumen Comparativo` con fórmulas Octubre vs. Noviembre) e `Informe_Retenciones_Noviembre_2026.pdf` (A4 1 página con logo institucional, KPIs y tabla unificada de 17 novedades).
+
+---
+### Sesión: Corrección Flujo /reportar-pago y Links de Comprobantes (2026-12-04)
+- Auditada tabla `pagos_transferencia` en `neondb`: 7 registros totales, todos en estado `confirmado` (6 manuales admin y 1 recibido desde `/reportar-pago`, `id=5` el 02/11/2026). Ningún comprobante quedó trabado sin llegar al correo.
+- Creado `src/lib/siteUrl.ts` con `getSiteUrl()` usando `https://www.circulopolicialsj.org.uy` como fallback oficial y eliminando barras finales; reemplazado el fallback erróneo `.com` en `src/lib/recordatorios.ts`, `src/app/api/admin/socios/solicitudes/route.ts`, `src/app/api/socios/route.ts` y `src/app/api/pagos/reportar/route.ts`.
+- Actualizado `src/lib/recordatorios.ts`: zona horaria `America/Montevideo`, limpieza de `</div>` sobrantes y tipado `EmailAttachment[]`.
+- Actualizado `src/app/api/pagos/reportar/route.ts` (sin usar Vercel Blob): tope 4 MB alineado a Vercel Functions, eliminados 7 DDL del `POST`, búsqueda de cédula segura para 6 dígitos, verificación obligatoria de `adminEmailResult.success` antes de insertar en BD (retorna `502` si falla SMTP) y `timeZone: 'America/Montevideo'`.
+- Actualizado `src/app/reportar-pago/page.tsx`: compresión automática de imágenes en navegador a JPEG (`<= 3.8 MB` / máx. `1600px`), límite de 4 MB para PDFs, fix de `useEffect` de `?ci=` con `useRef`, limpieza de `URL.revokeObjectURL` y manejo seguro de HTTP 413 / respuestas no-JSON.
+- Verificado con `npx tsc --noEmit` (`exit code 0`) y 0 referencias restantes al dominio `.com`.
+- **Deploy a GitHub y Vercel (2026-12-04)**: Commit y push de la corrección de URL base `.org.uy`, compresión en navegador y validación SMTP en `/reportar-pago`.
