@@ -76,7 +76,7 @@ export default async function NoticiasPage() {
     const getCategoryColor = (category?: string) => {
         switch (category) {
             case 'Eventos': return artiguistaColors.rojo;
-            case 'Beneficios': return artiguistaColors.dorado;
+            case 'Beneficios': return artiguistaColors.doradoTexto;
             case 'Comunicado': return artiguistaColors.negro;
             default: return artiguistaColors.azul;
         }
@@ -84,103 +84,99 @@ export default async function NoticiasPage() {
 
     return (
         <main style={{ backgroundColor: '#F9FAFB', minHeight: '100vh', paddingBottom: '5rem' }}>
-            {/* Hero Section para Noticias */}
+            {/* Masthead editorial compacto */}
             <section
-                className="position-relative overflow-hidden"
                 style={{
-                    background: `linear-gradient(135deg, ${artiguistaColors.azulOscuro} 0%, ${artiguistaColors.azul} 100%)`,
-                    color: 'white',
-                    padding: '4rem 0 6rem 0',
+                    backgroundColor: '#FFFFFF',
+                    borderBottom: '1px solid #E5E7EB',
+                    padding: '2.5rem 0 2rem',
                 }}
             >
-                {/* Patrón sutil de fondo */}
-                <div style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    opacity: 0.1,
-                    backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)',
-                    backgroundSize: '30px 30px',
-                    pointerEvents: 'none'
-                }}></div>
-
-                <div className="container position-relative">
-                    <div className="row justify-content-center text-center">
-                        <div className="col-11 col-md-10 col-lg-8">
-                            <h1 className="display-4 fw-bold mb-3">Novedades y Noticias</h1>
-                            <p className="lead mb-0 opacity-90 mx-auto" style={{ maxWidth: '600px' }}>
-                                Mantente informado sobre todas las actividades, comunicados y eventos del Círculo Policial de San José.
-                            </p>
-                        </div>
-                    </div>
+                <div className="container">
+                    <h1
+                        className="fw-bold mb-2"
+                        style={{
+                            fontSize: 'clamp(2rem, 4vw, 2.75rem)',
+                            letterSpacing: '-0.025em',
+                            color: artiguistaColors.azul,
+                        }}
+                    >
+                        Novedades y Noticias
+                    </h1>
+                    <p
+                        className="text-muted mb-0 prose-limit"
+                        style={{ fontSize: 'var(--text-body)', lineHeight: '1.6' }}
+                    >
+                        Mantente informado sobre todas las actividades, comunicados y eventos del Círculo Policial de San José.
+                    </p>
                 </div>
             </section>
 
-            <div className="container" style={{ marginTop: '-3rem', position: 'relative', zIndex: 10 }}>
+            <div className="container py-4 py-md-5">
                 {posts.length === 0 ? (
                     <div className="bg-white rounded-4 shadow-sm text-center py-5">
                         <div className="mb-3 text-muted opacity-50 d-inline-block">
                             <Calendar size={64} strokeWidth={1} />
                         </div>
-                        <h3 className="h5 text-muted">No hay noticias publicadas aún</h3>
-                        <p className="text-muted">Pronto compartiremos las últimas novedades de la institución.</p>
+                        <h3 className="fw-bold text-muted" style={{ fontSize: 'var(--text-body)' }}>No hay noticias publicadas aún</h3>
+                        <p className="text-muted mb-0" style={{ fontSize: 'var(--text-sm)' }}>Pronto compartiremos las últimas novedades de la institución.</p>
                     </div>
                 ) : (
                     <>
                         {/* Noticia Destacada */}
                         {featuredPost && (
                             <div className="col-12 mb-5">
-                                <div className="card border-0 shadow-lg" style={{ borderRadius: '1.5rem', overflow: 'hidden', isolation: 'isolate' }}>
+                                <div className="card border-0 shadow-lg" style={{ borderRadius: '1.25rem', overflow: 'hidden', isolation: 'isolate' }}>
                                     <div className="row g-0">
-                                        <div className="col-lg-7 p-3">
-                                            <div className="position-relative w-100" style={{
+                                        <div className="col-lg-7">
+                                            <div className="position-relative w-100 h-100" style={{
                                                 aspectRatio: '16/9',
+                                                minHeight: '300px',
                                                 overflow: 'hidden',
-                                                borderRadius: '1rem',
                                                 backgroundColor: '#f8f9fa'
                                             }}>
                                                 <NewsImage
                                                     src={featuredPost.imageUrl || '/images/placeholder-news.jpg'}
                                                     alt={featuredPost.title}
-                                                    contain={true}
+                                                    contain={false}
                                                 />
                                             </div>
                                         </div>
                                         <div className="col-lg-5 d-flex align-items-center">
                                             <div className="card-body p-4 p-md-5">
                                                 <div className="d-flex align-items-center flex-wrap gap-2 mb-3">
-                                                    <span className="text-uppercase fw-bold" style={{ color: getCategoryColor(featuredPost.category), fontSize: '0.75rem', letterSpacing: '1px' }}>
+                                                    <span className="fw-semibold" style={{ color: getCategoryColor(featuredPost.category), fontSize: 'var(--text-sm)' }}>
                                                         {featuredPost.category || 'Institucional'}
                                                     </span>
                                                     {/* Control manual: isNew */}
                                                     {featuredPost.isNew && (
                                                         <>
-                                                            <span className="text-muted" style={{ fontSize: '0.8rem' }}>•</span>
-                                                            <span className="text-danger fw-bold text-uppercase" style={{ fontSize: '0.75rem', letterSpacing: '1px' }}>
-                                                                NUEVO
+                                                            <span className="text-muted" style={{ fontSize: 'var(--text-sm)' }}>•</span>
+                                                            <span className="text-danger fw-semibold" style={{ fontSize: 'var(--text-sm)' }}>
+                                                                Nuevo
                                                             </span>
                                                         </>
                                                     )}
                                                 </div>
 
-                                                <h2 className="h2 fw-bold mb-3" style={{ color: artiguistaColors.negro }}>
+                                                <h2 className="fw-bold mb-3" style={{ fontSize: 'var(--text-heading)', color: artiguistaColors.negro, letterSpacing: '-0.02em', lineHeight: '1.2' }}>
                                                     <Link href={`/noticias/${featuredPost.slug || featuredPost.id}`} className="text-decoration-none text-dark hover-text-blue">
                                                         {featuredPost.title}
                                                     </Link>
                                                 </h2>
 
-                                                <div className="d-flex align-items-center gap-2 text-muted small mb-4">
+                                                <div className="d-flex align-items-center gap-2 text-muted tabular-nums mb-4" style={{ fontSize: 'var(--text-sm)' }}>
                                                     <Calendar size={14} />
-                                                    {featuredPost.createdAt ? new Date(featuredPost.createdAt).toLocaleDateString('es-UY', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Reciente'}
+                                                    <span>
+                                                        {featuredPost.createdAt ? new Date(featuredPost.createdAt).toLocaleDateString('es-UY', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Reciente'}
+                                                    </span>
                                                 </div>
 
-                                                <p className="text-muted mb-4 line-clamp-4" style={{ lineHeight: '1.6' }}>
+                                                <p className="text-muted mb-4 line-clamp-4 prose-limit" style={{ fontSize: 'var(--text-body)', lineHeight: '1.6' }}>
                                                     {featuredPost.subtitle || (featuredPost.content.replace(/<[^>]*>/g, '').length > 300 ? featuredPost.content.replace(/<[^>]*>/g, '').substring(0, 300) + '...' : featuredPost.content.replace(/<[^>]*>/g, ''))}
                                                 </p>
 
-                                                <Link href={`/noticias/${featuredPost.slug || featuredPost.id}`} className="btn btn-primary rounded-pill px-4 shadow-sm" style={{ backgroundColor: artiguistaColors.azul, borderColor: artiguistaColors.azul }}>
+                                                <Link href={`/noticias/${featuredPost.slug || featuredPost.id}`} className="btn btn-primary rounded-pill px-4 shadow-sm" style={{ backgroundColor: artiguistaColors.azul, borderColor: artiguistaColors.azul, fontSize: 'var(--text-sm)' }}>
                                                     Continuar leyendo
                                                 </Link>
                                             </div>
@@ -195,50 +191,50 @@ export default async function NoticiasPage() {
                             {otherPosts.map((post) => (
                                 <div className="col-md-6 col-lg-4" key={post.id}>
                                     <div className="card h-100 border-0 shadow-sm hover-lift" style={{ borderRadius: '1.25rem', overflow: 'hidden', isolation: 'isolate' }}>
-                                        <div className="p-3 pb-0">
-                                            <div style={{ aspectRatio: '16/9', position: 'relative', overflow: 'hidden', borderRadius: '0.75rem', backgroundColor: '#f8f9fa' }}>
-                                                <NewsImage
-                                                    src={post.imageUrl || '/images/placeholder-news.jpg'}
-                                                    alt={post.title}
-                                                    contain={true}
-                                                />
-                                            </div>
+                                        <div style={{ aspectRatio: '16/9', position: 'relative', overflow: 'hidden', backgroundColor: '#f8f9fa' }}>
+                                            <NewsImage
+                                                src={post.imageUrl || '/images/placeholder-news.jpg'}
+                                                alt={post.title}
+                                                contain={true}
+                                            />
                                         </div>
                                         <div className="card-body p-4 d-flex flex-column">
 
                                             <div className="d-flex align-items-center flex-wrap gap-2 mb-2">
-                                                <span className="text-uppercase fw-bold" style={{ color: getCategoryColor(post.category), fontSize: '0.65rem', letterSpacing: '0.5px' }}>
+                                                <span className="fw-semibold" style={{ color: getCategoryColor(post.category), fontSize: 'var(--text-sm)' }}>
                                                     {post.category || 'Institucional'}
                                                 </span>
                                                 {/* Control manual: isNew */}
                                                 {post.isNew && (
                                                     <>
-                                                        <span className="text-muted" style={{ fontSize: '0.7rem' }}>•</span>
-                                                        <span className="text-danger fw-bold text-uppercase" style={{ fontSize: '0.65rem', letterSpacing: '0.5px' }}>
-                                                            NUEVO
+                                                        <span className="text-muted" style={{ fontSize: 'var(--text-sm)' }}>•</span>
+                                                        <span className="text-danger fw-semibold" style={{ fontSize: 'var(--text-sm)' }}>
+                                                            Nuevo
                                                         </span>
                                                     </>
                                                 )}
                                             </div>
 
-                                            <h3 className="h6 fw-bold mb-3" style={{ color: artiguistaColors.negro, lineHeight: '1.4' }}>
+                                            <h3 className="fw-bold mb-3" style={{ fontSize: 'var(--text-body)', color: artiguistaColors.negro, lineHeight: '1.4' }}>
                                                 <Link href={`/noticias/${post.slug || post.id}`} className="text-decoration-none text-dark stretched-link hover-text-blue">
                                                     {post.title}
                                                 </Link>
                                             </h3>
 
-                                            <p className="text-muted small mb-0 line-clamp-3 mb-4">
+                                            <p className="text-muted mb-0 line-clamp-3 mb-4" style={{ fontSize: 'var(--text-sm)', lineHeight: '1.55' }}>
                                                 {post.subtitle || post.content.substring(0, 80).replace(/<[^>]*>/g, '') + '...'}
                                             </p>
 
                                             <div className="mt-auto d-flex align-items-center justify-content-between border-top pt-3">
-                                                <div className="d-flex align-items-center gap-2 small text-muted">
-                                                    <Calendar size={12} />
-                                                    {post.createdAt ? new Date(post.createdAt).toLocaleDateString('es-UY', { day: 'numeric', month: 'short' }) : 'Reciente'}
+                                                <div className="d-flex align-items-center gap-2 text-muted tabular-nums" style={{ fontSize: 'var(--text-sm)' }}>
+                                                    <Calendar size={14} />
+                                                    <span>
+                                                        {post.createdAt ? new Date(post.createdAt).toLocaleDateString('es-UY', { day: 'numeric', month: 'short' }) : 'Reciente'}
+                                                    </span>
                                                 </div>
-                                                <div className="d-flex align-items-center gap-2 small text-muted">
-                                                    <User size={12} />
-                                                    {post.author || 'Admin'}
+                                                <div className="d-flex align-items-center gap-2 text-muted" style={{ fontSize: 'var(--text-sm)' }}>
+                                                    <User size={14} />
+                                                    <span>{post.author || 'Admin'}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -253,7 +249,7 @@ export default async function NoticiasPage() {
             <style dangerouslySetInnerHTML={{
                 __html: `
                 .hover-lift {
-                    transition: transform 0.2s ease, box-shadow 0.2s ease;
+                    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
                 }
                 .hover-lift:hover {
                     transform: translateY(-4px);
@@ -273,6 +269,14 @@ export default async function NoticiasPage() {
                     -webkit-line-clamp: 4;
                     -webkit-box-orient: vertical;
                     overflow: hidden;
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .hover-lift {
+                        transition: none;
+                    }
+                    .hover-lift:hover {
+                        transform: none;
+                    }
                 }
             `}} />
         </main>

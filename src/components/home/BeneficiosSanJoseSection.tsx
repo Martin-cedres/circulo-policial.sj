@@ -3,7 +3,7 @@
 import { Container, Row, Col, Card, CardBody } from 'reactstrap';
 import Image from 'next/image';
 import { artiguistaColors } from '@/styles/colors';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 interface Beneficio {
     titulo: string;
@@ -40,87 +40,117 @@ const beneficiosSanJose: Beneficio[] = [
 ];
 
 export default function BeneficiosSanJoseSection() {
+    const shouldReduceMotion = useReducedMotion();
+
     return (
         <section
             className="section-padding"
             style={{
-                backgroundColor: artiguistaColors.gris[50], overflow: 'hidden'
+                backgroundColor: artiguistaColors.gris[50],
+                overflow: 'hidden',
             }}
         >
+            <style>{`
+                .beneficio-editorial-card {
+                    border-radius: 1rem;
+                    overflow: hidden;
+                    background-color: #FFFFFF;
+                    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+                    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+                }
+                .beneficio-editorial-card:hover {
+                    transform: translateY(-4px);
+                    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.1);
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .beneficio-editorial-card {
+                        transition-duration: 0.01ms;
+                    }
+                    .beneficio-editorial-card:hover {
+                        transform: none;
+                    }
+                }
+            `}</style>
+
             <Container>
                 <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-4"
+                    initial={shouldReduceMotion ? false : { y: 14 }}
+                    whileInView={shouldReduceMotion ? undefined : { y: 0 }}
+                    viewport={{ once: true, amount: 'some' }}
+                    transition={
+                        shouldReduceMotion
+                            ? { duration: 0 }
+                            : { duration: 0.4, ease: [0.22, 1, 0.36, 1] }
+                    }
+                    className="text-start mb-4 mb-md-5"
                 >
-                    <h2 className="display-6 fw-bold mb-2" style={{ color: artiguistaColors.azul }}>
+                    <h2
+                        className="fw-bold mb-0"
+                        style={{
+                            color: artiguistaColors.azul,
+                            fontSize: 'var(--text-heading)',
+                            letterSpacing: '-0.025em',
+                            lineHeight: 1.15,
+                        }}
+                    >
                         Servicios y Beneficios
                     </h2>
-                    <div className="mx-auto" style={{ width: '120px', height: '3px', backgroundColor: artiguistaColors.dorado, borderRadius: '2px' }}></div>
                 </motion.div>
 
-                <Row className="g-2 g-sm-3 g-md-4">
+                <Row className="g-4 g-lg-5">
                     {beneficiosSanJose.map((beneficio, index) => (
-                        <Col xs={6} lg={3} key={index} className="d-flex">
+                        <Col xs={12} md={6} key={beneficio.titulo} className="d-flex">
                             <motion.div
-                                initial={{ opacity: 0, scale: 0.95 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.5, delay: index * 0.1 }}
+                                initial={shouldReduceMotion ? false : { y: 16 }}
+                                whileInView={shouldReduceMotion ? undefined : { y: 0 }}
+                                viewport={{ once: true, amount: 'some' }}
+                                transition={
+                                    shouldReduceMotion
+                                        ? { duration: 0 }
+                                        : { duration: 0.4, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }
+                                }
                                 className="h-100 w-100 d-flex flex-column"
                             >
-                                <Card
-                                    className="h-100 w-100 border-0 benefit-card overflow-hidden d-flex flex-column shadow-sm"
-                                    style={{
-                                        boxShadow: '0 4px 20px rgba(0,0,0,0.06)',
-                                        borderRadius: 'clamp(0.85rem, 2vw, 1.25rem)'
-                                    }}
-                                >
+                                <Card className="h-100 w-100 border-0 d-flex flex-column beneficio-editorial-card">
                                     <div
-                                        className="p-2 p-sm-3 pb-0"
-                                        style={{ width: '100%' }}
+                                        style={{
+                                            position: 'relative',
+                                            width: '100%',
+                                            aspectRatio: '16/9',
+                                            overflow: 'hidden',
+                                        }}
                                     >
-                                        <div style={{ position: 'relative', aspectRatio: '16/9', overflow: 'hidden', borderRadius: 'clamp(0.6rem, 1.5vw, 0.75rem)' }}>
-                                            <Image
-                                                src={beneficio.imagen}
-                                                alt={beneficio.alt}
-                                                fill
-                                                style={{
-                                                    objectFit: 'cover',
-                                                }}
-                                                sizes="(max-width: 768px) 50vw, 25vw"
-                                            />
-                                        </div>
+                                        <Image
+                                            src={beneficio.imagen}
+                                            alt={beneficio.alt}
+                                            fill
+                                            style={{
+                                                objectFit: 'cover',
+                                            }}
+                                            sizes="(max-width: 767px) 100vw, 50vw"
+                                        />
                                     </div>
-                                    <CardBody 
+                                    <CardBody
                                         className="d-flex flex-column flex-grow-1"
-                                        style={{ padding: 'clamp(0.65rem, 2vw, 1.25rem)' }}
+                                        style={{ padding: 'clamp(1.25rem, 2.5vw, 1.75rem)' }}
                                     >
-                                        <h3 
-                                            className="fw-bold mb-2 lh-sm" 
-                                            style={{ 
-                                                color: artiguistaColors.azul, 
-                                                fontSize: 'clamp(0.82rem, 2.3vw, 1.15rem)',
-                                                minHeight: '2.5em',
-                                                display: '-webkit-box',
-                                                WebkitLineClamp: 2,
-                                                WebkitBoxOrient: 'vertical',
-                                                overflow: 'hidden'
+                                        <h3
+                                            className="fw-bold mb-2"
+                                            style={{
+                                                color: artiguistaColors.azul,
+                                                fontSize: 'var(--text-body)',
+                                                lineHeight: 1.35,
                                             }}
                                         >
                                             {beneficio.titulo}
                                         </h3>
-                                        <p 
-                                            className="flex-grow-1 mb-0" 
-                                            style={{ 
-                                                fontSize: 'clamp(0.72rem, 1.8vw, 0.88rem)', 
-                                                lineHeight: '1.45', 
+                                        <p
+                                            className="mb-0"
+                                            style={{
+                                                fontSize: 'var(--text-sm)',
+                                                lineHeight: 1.6,
                                                 color: artiguistaColors.gris[700],
-                                                display: '-webkit-box',
-                                                WebkitLineClamp: 3,
-                                                WebkitBoxOrient: 'vertical',
-                                                overflow: 'hidden'
+                                                maxWidth: '60ch',
                                             }}
                                         >
                                             {beneficio.descripcion}

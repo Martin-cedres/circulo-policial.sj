@@ -1325,3 +1325,17 @@ px tsc --noEmit (exit code 0).
 - Actualizado `src/app/reportar-pago/page.tsx`: compresión automática de imágenes en navegador a JPEG (`<= 3.8 MB` / máx. `1600px`), límite de 4 MB para PDFs, fix de `useEffect` de `?ci=` con `useRef`, limpieza de `URL.revokeObjectURL` y manejo seguro de HTTP 413 / respuestas no-JSON.
 - Verificado con `npx tsc --noEmit` (`exit code 0`) y 0 referencias restantes al dominio `.com`.
 - **Deploy a GitHub y Vercel (2026-12-04)**: Commit y push de la corrección de URL base `.org.uy`, compresión en navegador y validación SMTP en `/reportar-pago`.
+
+---
+### Sesión: Rediseño Frontend según Gemini Frontend Design (2026-12-06)
+- **Design System y Shell (`src/styles/fonts.ts`, `src/app/layout.tsx`, `src/styles/colors.ts`, `src/styles/globals.css`, `src/components/AnimatedSection.tsx`, `src/components/layout/Header.tsx`, `src/components/layout/Footer.tsx`)**:
+  - Cargadas fuentes `Plus Jakarta Sans` y `Newsreader` vía `<link rel="preconnect">` en `layout.tsx` (evitando fallo TLS en `next/font/google`).
+  - Definida escala de 3 tamaños de cuerpo (`--text-heading`, `--text-body`, `--text-sm`), `.tabular-nums`, `.prose-limit`, token `doradoTexto: '#8A6B12'` (WCAG AA), transiciones explícitas sin `transition: all` y soporte `@media (prefers-reduced-motion: reduce)` en CSS y `AnimatedSection`.
+  - Corregido `Header` para ser transparente sobre el hero en `/` y transicionar a barra blanca `sticky`/`fixed` al hacer scroll; reemplazados emojis y `opacity-50` en `Footer` por íconos `lucide-react` y contraste AA.
+- **Portada (`src/components/home/HeroSection.tsx`, `ConveniosSection.tsx`, `NoticiasPreview.tsx`, `BeneficiosSanJoseSection.tsx`, `src/app/noticias/NewsImage.tsx`)**:
+  - Hero full-bleed desde `y = 0` con gradiente inferior limpio, `<h1>` monumental visible en reposo (`clamp(2.4rem, 5.6vw, 4.5rem)`), bajada concisa y un único CTA (`Hacete socio`).
+  - Cabeceras alineadas a la izquierda en Convenios y Noticias (sin `legacyBehavior`), layout editorial asimétrico en `NoticiasPreview` y grilla de 2 columnas con fotos `16/9` a sangre en `BeneficiosSanJoseSection`.
+- **Páginas internas (`src/app/noticias/page.tsx`, `src/app/convenios/ConveniosClient.tsx`, `src/app/nosotros/page.tsx`)**:
+  - Mastheads compactos sobre fondo claro en `/noticias` y `/convenios`; catálogo y switcher Lista/Mapa en `/convenios` inmediatamente debajo del masthead con pestañas sin emojis y sin `<Badge>` kickers decorativos; prosa alineada a la izquierda con `65ch` en `/nosotros`.
+- **Verificación**: `npm run build` exitoso (85/85 páginas, código 0) e inspección visual en `http://localhost:3100` (desktop `1280x800` y móvil `390x844`) confirmando visibilidad, cero overflow horizontal y corrección de bloques `whileInView`.
+- **Deploy a GitHub y Vercel (2026-12-06)**: Commit y push del rediseño frontend (tipografía Plus Jakarta Sans + Newsreader, Header transparente/sticky, Hero full-bleed, ritmo editorial y páginas internas).

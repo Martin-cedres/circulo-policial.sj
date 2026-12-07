@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { Container, Row, Col, Button, Badge, Card, CardBody, Modal, ModalBody } from 'reactstrap';
+import { Container, Row, Col, Button, Card, CardBody, Modal, ModalBody } from 'reactstrap';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { artiguistaColors } from '@/styles/colors';
 import { 
     ShoppingBag, HeartPulse, GraduationCap, Utensils, 
-    Wrench, Landmark, Plus, ArrowRight, ChevronLeft, ChevronRight,
+    Wrench, Landmark, ArrowRight, ChevronLeft, ChevronRight,
     Globe, Instagram as InstagramIcon, MessageCircle, MapPin, Phone, Trophy
 } from 'lucide-react';
 
@@ -71,6 +71,7 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
     const [convenioSeleccionado, setConvenioSeleccionado] = useState<Convenio | null>(null);
     const [modalAbierto, setModalAbierto] = useState(false);
     const sliderRef = useRef<HTMLDivElement>(null);
+    const shouldReduceMotion = useReducedMotion();
     
     // Estados del carrusel animado
     const [activeIndex, setActiveIndex] = useState(0);
@@ -189,7 +190,7 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
 
     // Auto-scroll automático suave de derecha a izquierda
     useEffect(() => {
-        if (!isAutoScrolling || maxIndex === 0) return;
+        if (!isAutoScrolling || maxIndex === 0 || shouldReduceMotion) return;
 
         const interval = setInterval(() => {
             setActiveIndex(prev => {
@@ -201,7 +202,7 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
         }, 4000);
 
         return () => clearInterval(interval);
-    }, [maxIndex, isAutoScrolling]);
+    }, [maxIndex, isAutoScrolling, shouldReduceMotion]);
 
     const handlePrev = () => {
         setIsAutoScrolling(false);
@@ -227,21 +228,38 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
             <Container>
                 {/* Cabecera Sección */}
                 <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="text-center mb-4"
+                    transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-end gap-3 mb-4"
                 >
-                    <h2 className="display-6 fw-bold mb-2" style={{ color: artiguistaColors.azul }}>
+                    <h2
+                        className="fw-bold m-0"
+                        style={{
+                            color: artiguistaColors.azul,
+                            fontSize: 'var(--text-heading)',
+                            letterSpacing: '-0.025em',
+                        }}
+                    >
                         Nuestros Convenios
                     </h2>
-                    <div className="mx-auto" style={{ width: '120px', height: '3px', backgroundColor: artiguistaColors.dorado, borderRadius: '2px' }}></div>
+                    <Link
+                        href="/convenios"
+                        className="text-decoration-none fw-bold d-inline-flex align-items-center gap-2 hover-text-blue"
+                        style={{
+                            color: artiguistaColors.azul,
+                            fontSize: 'var(--text-sm)',
+                            transition: 'color 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                        }}
+                    >
+                        Ver todos los convenios <ArrowRight size={16} />
+                    </Link>
                 </motion.div>
 
                 {/* Slider Animado de Framer Motion */}
-                <div className="position-relative px-md-4 mb-5">
+                <div className="position-relative px-md-4 mb-2">
                     
-                    {/* Botones de navegación flotantes (Visibles solo en desktop/tablet con suficientes elementos) */}
                     {/* Botones de navegación flotantes (Visibles solo en desktop/tablet con suficientes elementos cuando no está cargando) */}
                     {!loading && maxIndex > 0 && (
                         <>
@@ -254,7 +272,7 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                                     backgroundColor: '#ffffff',
                                     color: artiguistaColors.azul,
                                     left: '-10px',
-                                    transition: 'all 0.2s ease',
+                                    transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1)',
                                     border: `1px solid ${artiguistaColors.gris[200]}`
                                 }}
                                 aria-label="Anterior"
@@ -271,7 +289,7 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                                     backgroundColor: '#ffffff',
                                     color: artiguistaColors.azul,
                                     right: '-10px',
-                                    transition: 'all 0.2s ease',
+                                    transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1)',
                                     border: `1px solid ${artiguistaColors.gris[200]}`
                                 }}
                                 aria-label="Siguiente"
@@ -349,7 +367,7 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                                     }
                                 }}
                                 animate={{ x: -activeIndex * cardWidth }}
-                                transition={{ 
+                                transition={shouldReduceMotion ? { duration: 0 } : { 
                                     type: 'spring', 
                                     stiffness: 70, 
                                     damping: 16,   
@@ -375,7 +393,7 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                                                 borderRadius: '1.25rem',
                                                 backgroundColor: '#ffffff',
                                                 border: `1px solid ${artiguistaColors.gris[200]}`,
-                                                transition: 'all 0.3s ease'
+                                                transition: 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1)'
                                             }}
                                         >
                                             {/* Foto / Banner del Comercio (Protagonista) */}
@@ -418,10 +436,11 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                                             <CardBody className="d-flex flex-column flex-grow-1" style={{ padding: 'clamp(0.85rem, 2vw, 1.5rem)', minHeight: 'auto' }}>
                                                  {/* Detalle */}
                                                  <h3 
-                                                     className="fw-bold mb-2 text-dark lh-sm" 
+                                                     className="fw-bold mb-2 text-dark" 
                                                      style={{ 
-                                                         fontSize: 'clamp(0.95rem, 2.2vw, 1.25rem)',
-                                                         minHeight: '2.6rem',
+                                                         fontSize: 'var(--text-body)',
+                                                         lineHeight: 1.35,
+                                                         minHeight: '2.7rem',
                                                          display: '-webkit-box',
                                                          WebkitLineClamp: 2,
                                                          WebkitBoxOrient: 'vertical',
@@ -433,12 +452,11 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                                                  </h3>
                                                  
                                                  <div 
-                                                     className="fw-bold mb-3 d-inline-block px-2 py-1 rounded text-truncate" 
+                                                     className="fw-bold mb-3 text-truncate tabular-nums" 
                                                      style={{ 
                                                          color: artiguistaColors.rojo, 
-                                                         backgroundColor: `${artiguistaColors.rojo}10`,
-                                                         width: 'fit-content',
-                                                         fontSize: 'clamp(0.75rem, 1.8vw, 0.9rem)',
+                                                         fontSize: 'var(--text-sm)',
+                                                         lineHeight: 1.35,
                                                          maxWidth: '100%'
                                                      }}
                                                      title={convenio.beneficio}
@@ -447,10 +465,10 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                                                  </div>
 
                                                  <p 
-                                                     className="text-muted small mb-3 flex-grow-1" 
+                                                     className="text-muted mb-3 flex-grow-1" 
                                                      style={{ 
-                                                         fontSize: 'clamp(0.78rem, 1.6vw, 0.88rem)',
-                                                         lineHeight: '1.45',
+                                                         fontSize: 'var(--text-sm)',
+                                                         lineHeight: 1.5,
                                                          display: '-webkit-box',
                                                          WebkitLineClamp: 3,
                                                          WebkitBoxOrient: 'vertical',
@@ -462,8 +480,8 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
 
                                                  {/* Dirección */}
                                                  {convenio.direccion && (
-                                                     <div className="d-flex align-items-start gap-1 text-muted mb-3 mt-auto" style={{ fontSize: '0.8rem' }}>
-                                                         <MapPin size={13} className="mt-0.5 text-danger flex-shrink-0" />
+                                                     <div className="d-flex align-items-start gap-1 text-muted mb-3 mt-auto" style={{ fontSize: 'var(--text-sm)' }}>
+                                                         <MapPin size={14} className="mt-1 text-danger flex-shrink-0" />
                                                          <span className="text-truncate" title={convenio.direccion}>{convenio.direccion}</span>
                                                      </div>
                                                  )}
@@ -474,17 +492,18 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                                                          className="btn-sm text-white d-flex align-items-center justify-content-center gap-2 py-2 shadow-sm hover-scale w-100 border-0"
                                                          style={{ 
                                                              backgroundColor: artiguistaColors.azul, 
-                                                             fontSize: 'clamp(0.75rem, 1.8vw, 0.85rem)', 
+                                                             fontSize: 'var(--text-sm)', 
                                                              borderRadius: '8px', 
                                                              color: '#ffffff',
-                                                             fontWeight: 'bold'
+                                                             fontWeight: 700,
+                                                             transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1)'
                                                          }}
                                                          onClick={() => {
                                                              setConvenioSeleccionado(convenio);
                                                              setModalAbierto(true);
                                                          }}
                                                      >
-                                                         <span>Ver Convenio</span>
+                                                         <span>Ver convenio</span>
                                                      </Button>
                                                  </div>
                                              </CardBody>
@@ -494,25 +513,6 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                             </motion.div>
                         )}
                     </div>
-                </div>
-
-                {/* Ver todos */}
-                <div className="text-center">
-                    <Link href="/convenios" passHref legacyBehavior>
-                        <Button 
-                            size="lg" 
-                            className="shadow-sm hover-elevate border-0"
-                            style={{ 
-                                backgroundColor: artiguistaColors.azul, 
-                                color: '#fff',
-                                borderRadius: '50px',
-                                padding: '0.8rem 2.5rem',
-                                fontWeight: 'bold'
-                            }}
-                        >
-                            Ver Todos los Convenios <ArrowRight size={18} className="ms-2" />
-                        </Button>
-                    </Link>
                 </div>
 
             </Container>
@@ -551,10 +551,13 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                                 )}
                             </div>
                             <div>
-                                <span className="small text-white-50 text-uppercase fw-bold tracking-wider" style={{ fontSize: '0.7rem' }}>
+                                <span
+                                    className="d-block fw-semibold"
+                                    style={{ fontSize: 'var(--text-sm)', color: 'rgba(255, 255, 255, 0.82)' }}
+                                >
                                     Convenio / {convenioSeleccionado.categoria}
                                 </span>
-                                <h4 className="m-0 fw-bold text-white lh-sm" style={{ fontSize: '1.25rem' }}>{convenioSeleccionado.nombre}</h4>
+                                <h4 className="m-0 fw-bold text-white lh-sm" style={{ fontSize: 'var(--text-body)' }}>{convenioSeleccionado.nombre}</h4>
                             </div>
                         </div>
                         <button 
@@ -570,14 +573,14 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                     <ModalBody className="p-4 bg-white">
                         {/* Beneficio destacado */}
                         <div className="mb-4">
-                            <span className="small text-muted d-block mb-1 fw-semibold text-uppercase" style={{ fontSize: '0.75rem' }}>Beneficio Especial:</span>
+                            <span className="text-muted d-block mb-1 fw-semibold" style={{ fontSize: 'var(--text-sm)' }}>Beneficio especial</span>
                             <div 
-                                className="h5 fw-bold px-3 py-2 rounded-3 text-center" 
+                                className="fw-bold px-3 py-2 rounded-3 text-center tabular-nums" 
                                 style={{ 
                                     color: artiguistaColors.rojo, 
                                     backgroundColor: `${artiguistaColors.rojo}10`,
                                     border: `1px solid ${artiguistaColors.rojo}20`,
-                                    letterSpacing: '0.3px'
+                                    fontSize: 'var(--text-body)'
                                 }}
                             >
                                 {convenioSeleccionado.beneficio}
@@ -587,8 +590,8 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                         {/* Descripción completa */}
                         {convenioSeleccionado.descripcion && (
                             <div className="mb-4">
-                                <span className="small text-muted d-block mb-1 fw-semibold text-uppercase" style={{ fontSize: '0.75rem' }}>Detalles del Convenio:</span>
-                                <p className="text-dark m-0" style={{ fontSize: '0.95rem', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>
+                                <span className="text-muted d-block mb-1 fw-semibold" style={{ fontSize: 'var(--text-sm)' }}>Detalles del convenio</span>
+                                <p className="text-dark m-0" style={{ fontSize: 'var(--text-body)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
                                     {convenioSeleccionado.descripcion}
                                 </p>
                             </div>
@@ -597,17 +600,17 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                         {/* Dirección */}
                         {convenioSeleccionado.direccion && (
                             <div className="mb-4 p-3 bg-light rounded-3 d-flex align-items-start gap-2">
-                                <MapPin size={18} className="text-danger flex-shrink-0 mt-0.5" />
+                                <MapPin size={18} className="text-danger flex-shrink-0 mt-1" />
                                 <div>
-                                    <span className="small text-muted d-block fw-semibold text-uppercase" style={{ fontSize: '0.7rem' }}>Ubicación / Dirección:</span>
-                                    <span className="text-dark small fw-medium">{convenioSeleccionado.direccion}</span>
+                                    <span className="text-muted d-block fw-semibold" style={{ fontSize: 'var(--text-sm)' }}>Ubicación y dirección</span>
+                                    <span className="text-dark fw-medium" style={{ fontSize: 'var(--text-sm)' }}>{convenioSeleccionado.direccion}</span>
                                 </div>
                             </div>
                         )}
 
                         {/* Botones de contacto */}
                         <div className="d-flex flex-column gap-2 pt-3 border-top w-100">
-                            <span className="small text-muted d-block mb-1 fw-semibold text-uppercase" style={{ fontSize: '0.75rem' }}>Opciones de contacto:</span>
+                            <span className="text-muted d-block mb-1 fw-semibold" style={{ fontSize: 'var(--text-sm)' }}>Opciones de contacto</span>
                             
                             {convenioSeleccionado.whatsapp && (
                                 <a 
@@ -618,7 +621,7 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                                     style={{ 
                                         backgroundColor: '#25D366', 
                                         borderColor: '#25D366', 
-                                        fontSize: '0.9rem', 
+                                        fontSize: 'var(--text-sm)', 
                                         borderRadius: '8px', 
                                         color: '#ffffff',
                                         fontWeight: 'bold',
@@ -639,7 +642,7 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                                     style={{ 
                                         backgroundColor: artiguistaColors.azul, 
                                         borderColor: artiguistaColors.azul, 
-                                        fontSize: '0.9rem', 
+                                        fontSize: 'var(--text-sm)', 
                                         borderRadius: '8px', 
                                         color: '#ffffff',
                                         fontWeight: 'bold',
@@ -660,7 +663,7 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                                     style={{ 
                                         backgroundColor: '#E1306C', 
                                         borderColor: '#E1306C', 
-                                        fontSize: '0.9rem', 
+                                        fontSize: 'var(--text-sm)', 
                                         borderRadius: '8px', 
                                         color: '#ffffff',
                                         fontWeight: 'bold',
@@ -679,7 +682,7 @@ export default function ConveniosSection({ initialConvenios }: ConveniosSectionP
                                     style={{ 
                                         backgroundColor: artiguistaColors.azulOscuro, 
                                         borderColor: artiguistaColors.azulOscuro, 
-                                        fontSize: '0.9rem', 
+                                        fontSize: 'var(--text-sm)', 
                                         borderRadius: '8px', 
                                         color: '#ffffff',
                                         fontWeight: 'bold',

@@ -4,6 +4,8 @@ export const artiguistaColors = {
   blanco: '#FFFFFF',    // Blanco institucional
   rojo: '#CE1126',      // Rojo bandera de Artigas
   dorado: '#D4AF37',    // Gallo central del escudo
+  doradoTexto: '#8A6B12', // Dorado con contraste WCAG AA sobre blanco
+  superficieSutil: '#F4F6F9', // Fondo secundario limpio
   verde: '#228B22',     // Laureles con frutos rojos
   negro: '#1A1A1A',     // Texto institucional
   gris: {

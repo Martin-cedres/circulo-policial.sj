@@ -38,8 +38,8 @@ export default function NewsImage({ src, alt, contain = false }: NewsImageProps)
                 style={{
                     objectFit: contain ? 'contain' : 'cover',
                     objectPosition: 'center',
+                    transition: 'transform 350ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
-                className="transition-all duration-700 ease-in-out"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
         </div>

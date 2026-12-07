@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { 
-    Container, Row, Col, Card, CardBody, Badge, 
+    Container, Row, Col, Card, CardBody, 
     Form, FormGroup, Label, Input, Button, Alert, Spinner,
     Modal, ModalBody
 } from 'reactstrap';
@@ -56,17 +56,12 @@ const getCategoryIcon = (category: string, size = 24, colorClass?: string) => {
     }
 };
 
-const getCategoryLabel = (category: string) => {
-    const catLower = category.toLowerCase();
-    if (catLower.includes('deporte')) return '⚽ ' + category;
-    if (catLower.includes('salud') || catLower.includes('médico') || catLower.includes('farmacia')) return '🏥 ' + category;
-    if (catLower.includes('gastro') || catLower.includes('comida')) return '🍽️ ' + category;
-    if (catLower.includes('educa') || catLower.includes('curso')) return '🎓 ' + category;
-    if (catLower.includes('servicio')) return '🔧 ' + category;
-    if (catLower.includes('finan') || catLower.includes('banco')) return '🏦 ' + category;
-    if (catLower.includes('comercio') || catLower.includes('tienda')) return '🛍️ ' + category;
-    if (catLower.includes('óptica') || catLower.includes('optica')) return '👓 ' + category;
-    return '🏷️ ' + category;
+const formatCategoryLabel = (category: string) => {
+    const trimmed = category.trim();
+    if (!trimmed) return '';
+    return trimmed === trimmed.toUpperCase()
+        ? trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase()
+        : trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
 };
 
 interface ConveniosClientProps {
@@ -132,114 +127,36 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
 
     return (
         <main style={{ backgroundColor: '#F9FAFB', minHeight: '100vh' }}>
-            {/* Hero Section */}
+            {/* Encabezado compacto del directorio */}
             <section
                 style={{
-                    background: `linear-gradient(135deg, ${artiguistaColors.azulOscuro} 0%, ${artiguistaColors.azul} 100%)`,
-                    color: artiguistaColors.blanco,
-                    padding: '5rem 0',
-                    textAlign: 'center',
-                    position: 'relative',
-                    overflow: 'hidden'
+                    backgroundColor: '#FFFFFF',
+                    borderBottom: '1px solid #E5E7EB',
+                    padding: '2.5rem 0 2rem',
                 }}
             >
-                {/* Patrón sutil */}
-                <div style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    opacity: 0.1,
-                    backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)',
-                    backgroundSize: '30px 30px',
-                    pointerEvents: 'none'
-                }}></div>
-
-                <Container className="position-relative">
-                    <AnimatedSection direction="none">
-                        <h1 className="display-3 fw-bold mb-3" style={{ textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>
-                            Convenios Comerciales
-                        </h1>
-                        <p className="lead opacity-90 mx-auto" style={{ maxWidth: '700px', fontSize: '1.25rem' }}>
-                            Ahorrá y disfrutá. Presentá tu carnet de socio del Círculo Policial San José y accedé a beneficios exclusivos.
-                        </p>
-                    </AnimatedSection>
-                </Container>
-            </section>
-
-            {/* Sección del Carnet de Socio y Requisitos */}
-            <section className="py-5" style={{ backgroundColor: '#ffffff', borderBottom: `1px solid ${artiguistaColors.gris[200]}` }}>
                 <Container>
-                    <Row className="align-items-center g-5">
-                        <Col lg={6}>
-                            <AnimatedSection direction="left">
-                                <Badge 
-                                    color="primary" 
-                                    className="px-3 py-2 mb-3 rounded-pill text-uppercase fw-bold border-0"
-                                    style={{ backgroundColor: `${artiguistaColors.azul}15`, color: artiguistaColors.azul, fontSize: '0.8rem', letterSpacing: '1px' }}
-                                >
-                                    Tu Credencial de Beneficios
-                                </Badge>
-                                <h2 className="display-6 fw-bold mb-4" style={{ color: artiguistaColors.azul }}>
-                                    ¿Cómo acceder a los descuentos?
-                                </h2>
-                                <p className="text-muted mb-4" style={{ fontSize: '1.05rem', lineHeight: '1.7' }}>
-                                    Para disfrutar de los beneficios en los comercios adheridos, solo tenés que presentar tu <strong>Carnet de Socio</strong> junto con tu <strong>Cédula de Identidad</strong> y mantener tu cuota social al día.
-                                </p>
-                                
-                                {/* Pasos */}
-                                <div className="d-flex flex-column gap-3 mb-5">
-                                    <div className="d-flex gap-3 align-items-start">
-                                        <div className="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white shadow-sm" style={{ width: '32px', height: '32px', backgroundColor: artiguistaColors.azul, flexShrink: 0 }}>1</div>
-                                        <div>
-                                            <h4 className="h6 fw-bold text-dark mb-1">Asociate al Círculo Policial</h4>
-                                            <p className="text-muted small mb-0">Adquirí tu carnet oficial de socio para formar parte de la red de beneficios.</p>
-                                        </div>
-                                    </div>
-                                    <div className="d-flex gap-3 align-items-start">
-                                        <div className="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white shadow-sm" style={{ width: '32px', height: '32px', backgroundColor: artiguistaColors.dorado, flexShrink: 0 }}>2</div>
-                                        <div>
-                                            <h4 className="h6 fw-bold text-dark mb-1">Presentá el Carnet + tu C.I.</h4>
-                                            <p className="text-muted small mb-0">Al realizar tu compra en el comercio adherido, presentá tu carnet de socio junto a tu Cédula de Identidad.</p>
-                                        </div>
-                                    </div>
-                                    <div className="d-flex gap-3 align-items-start">
-                                        <div className="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white shadow-sm" style={{ width: '32px', height: '32px', backgroundColor: artiguistaColors.azul, flexShrink: 0 }}>3</div>
-                                        <div>
-                                            <h4 className="h6 fw-bold text-dark mb-1">Disfrutá del Beneficio</h4>
-                                            <p className="text-muted small mb-0">El comercio te aplicará el descuento directo correspondiente (con la cuota social al día).</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="d-flex flex-wrap gap-3">
-                                    <Link href="/asociarse" passHref legacyBehavior>
-                                        <Button 
-                                            color="primary"
-                                            className="px-4 py-3 fw-bold hover-scale border-0 shadow-sm"
-                                            style={{ backgroundColor: artiguistaColors.azul, borderRadius: '50px' }}
-                                        >
-                                            Quiero Asociarme y Obtener mi Carnet
-                                        </Button>
-                                    </Link>
-                                    <a href="#listado" className="btn btn-outline-secondary px-4 py-3 fw-semibold rounded-pill hover-scale">
-                                        Ver Comercios Adheridos
-                                    </a>
-                                </div>
-                            </AnimatedSection>
-                        </Col>
-                        <Col lg={6} className="d-flex align-items-center justify-content-center">
-                            <AnimatedSection direction="right" className="w-100">
-                                <CarnetSocioDigital />
-                            </AnimatedSection>
-                        </Col>
-                    </Row>
+                    <h1
+                        className="fw-bold mb-2"
+                        style={{
+                            fontSize: 'clamp(2rem, 4vw, 2.75rem)',
+                            letterSpacing: '-0.025em',
+                            color: artiguistaColors.azul,
+                        }}
+                    >
+                        Convenios Comerciales
+                    </h1>
+                    <p
+                        className="text-muted mb-0 prose-limit"
+                        style={{ fontSize: 'var(--text-body)', lineHeight: '1.6' }}
+                    >
+                        Ahorrá y disfrutá. Presentá tu carnet de socio del Círculo Policial San José y accedé a beneficios exclusivos.
+                    </p>
                 </Container>
             </section>
 
-            {/* Listado de Convenios */}
-            <section className="py-5" id="listado">
+            {/* Listado de Convenios (abre directo al catálogo) */}
+            <section className="py-4 py-md-5" id="listado">
                 <Container>
                     {convenios.length === 0 ? (
                         <div className="text-center py-5 bg-white rounded-4 shadow-sm border p-5">
@@ -258,12 +175,13 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                     <Button
                                         size="sm"
                                         onClick={() => setVista('lista')}
-                                        className="rounded-pill px-4 py-2 border-0 fw-semibold d-flex align-items-center gap-2 transition-all"
+                                        className="rounded-pill px-4 py-2 border-0 fw-semibold d-flex align-items-center gap-2"
                                         style={{
                                             backgroundColor: vista === 'lista' ? artiguistaColors.azul : 'transparent',
                                             color: vista === 'lista' ? '#ffffff' : artiguistaColors.gris[700],
                                             boxShadow: vista === 'lista' ? '0 2px 8px rgba(0,0,0,0.1)' : 'none',
-                                            transition: 'all 0.2s ease'
+                                            fontSize: 'var(--text-sm)',
+                                            transition: 'background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1)'
                                         }}
                                     >
                                         <LayoutGrid size={16} /> Vista de Lista
@@ -271,44 +189,57 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                     <Button
                                         size="sm"
                                         onClick={() => setVista('mapa')}
-                                        className="rounded-pill px-4 py-2 border-0 fw-semibold d-flex align-items-center gap-2 transition-all"
+                                        className="rounded-pill px-4 py-2 border-0 fw-semibold d-flex align-items-center gap-2"
                                         style={{
                                             backgroundColor: vista === 'mapa' ? artiguistaColors.azul : 'transparent',
                                             color: vista === 'mapa' ? '#ffffff' : artiguistaColors.gris[700],
                                             boxShadow: vista === 'mapa' ? '0 2px 8px rgba(0,0,0,0.1)' : 'none',
-                                            transition: 'all 0.2s ease'
+                                            fontSize: 'var(--text-sm)',
+                                            transition: 'background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1)'
                                         }}
                                     >
                                         <Map size={16} /> Mapa de Alianzas
                                     </Button>
                                 </div>
 
-                                {/* Filtro por Categorías Dinámicas */}
+                                {/* Filtro por Categorías en barra de pestañas horizontal */}
                                 {vista === 'lista' && (
-                                    <div className="d-flex flex-wrap justify-content-center gap-2">
+                                    <div
+                                        role="tablist"
+                                        aria-label="Filtrar convenios por categoría"
+                                        className="d-flex align-items-center gap-1 overflow-x-auto hide-scrollbar w-100 justify-content-start justify-content-md-center border-bottom"
+                                        style={{ borderColor: artiguistaColors.gris[200] }}
+                                    >
                                         {[
                                             { id: 'todas', label: 'Todas' },
                                             ...Array.from(new Set(convenios.map(c => c.categoria ? c.categoria.trim() : '').filter(Boolean)))
                                                 .map(cat => ({
                                                     id: cat,
-                                                    label: getCategoryLabel(cat)
+                                                    label: formatCategoryLabel(cat)
                                                 }))
                                         ].map(cat => {
                                             const active = categoriaSeleccionada.toLowerCase() === cat.id.toLowerCase();
                                             return (
-                                                <Button
+                                                <button
                                                     key={cat.id}
-                                                    size="sm"
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-selected={active}
                                                     onClick={() => setCategoriaSeleccionada(cat.id)}
-                                                    className="rounded-pill px-3 py-1 border-0 fw-semibold transition-all"
+                                                    className="bg-transparent border-0 flex-shrink-0"
                                                     style={{
-                                                        backgroundColor: active ? artiguistaColors.azul : '#E2E8F0',
-                                                        color: active ? '#ffffff' : '#334155',
-                                                        fontSize: '0.85rem'
+                                                        color: active ? artiguistaColors.azul : artiguistaColors.gris[600],
+                                                        borderBottom: active ? `2px solid ${artiguistaColors.azul}` : '2px solid transparent',
+                                                        fontSize: 'var(--text-sm)',
+                                                        fontWeight: active ? 700 : 500,
+                                                        padding: '0.625rem 1rem',
+                                                        whiteSpace: 'nowrap',
+                                                        cursor: 'pointer',
+                                                        transition: 'color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1)',
                                                     }}
                                                 >
                                                     {cat.label}
-                                                </Button>
+                                                </button>
                                             );
                                         })}
                                     </div>
@@ -326,12 +257,12 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                     <ConveniosMapa convenios={convenios} />
                                 </motion.div>
                             ) : (
-                                <Row className="g-2 g-sm-3 g-md-4 mb-5">
+                                <Row className="g-3 g-md-4 mb-5">
                                     <AnimatePresence mode="popLayout">
                                         {convenios
                                             .filter(c => categoriaSeleccionada === 'todas' || c.categoria.toLowerCase().includes(categoriaSeleccionada.toLowerCase()))
                                             .map((c) => (
-                                            <Col xs={6} md={4} lg={3} key={c.id} className="d-flex">
+                                            <Col xs={12} sm={6} lg={3} key={c.id} className="d-flex">
                                                 <motion.div
                                                     layout
                                                     initial={{ opacity: 0, scale: 0.95 }}
@@ -352,7 +283,7 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                                             backgroundColor: '#ffffff', 
                                                             boxShadow: '0 4px 18px rgba(0, 36, 79, 0.06)',
                                                             border: `1px solid ${artiguistaColors.gris[200]}`,
-                                                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
+                                                            transition: 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1)'
                                                         }}
                                                     >
                                                         {/* Foto / Banner del Comercio */}
@@ -399,13 +330,13 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
 
                                                         <CardBody 
                                                             className="d-flex flex-column flex-grow-1" 
-                                                            style={{ padding: 'clamp(0.65rem, 2vw, 1.25rem)' }}
+                                                            style={{ padding: '1.25rem' }}
                                                         >
                                                              <h3 
-                                                                 className="fw-bold text-dark mb-1 lh-sm" 
+                                                                 className="fw-bold text-dark mb-2 lh-sm" 
                                                                  title={c.nombre}
                                                                  style={{
-                                                                     fontSize: 'clamp(0.82rem, 2.4vw, 1.15rem)',
+                                                                     fontSize: 'var(--text-body)',
                                                                      display: '-webkit-box',
                                                                      WebkitLineClamp: 2,
                                                                      WebkitBoxOrient: 'vertical',
@@ -417,13 +348,12 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                                              </h3>
                                                              
                                                              <div 
-                                                                 className="fw-bold mb-2 px-1.5 px-sm-2 py-0.5 rounded text-truncate" 
+                                                                 className="fw-bold mb-2 px-2 py-1 rounded text-truncate" 
                                                                  style={{ 
                                                                      color: artiguistaColors.rojo, 
                                                                      backgroundColor: `${artiguistaColors.rojo}10`,
                                                                      width: 'fit-content',
-                                                                     fontSize: 'clamp(0.7rem, 2vw, 0.84rem)',
-                                                                     letterSpacing: '0.2px',
+                                                                     fontSize: 'var(--text-sm)',
                                                                      maxWidth: '100%'
                                                                  }}
                                                                  title={c.beneficio}
@@ -435,8 +365,8 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                                                  <p 
                                                                      className="text-muted mb-2 flex-grow-1" 
                                                                      style={{ 
-                                                                         fontSize: 'clamp(0.72rem, 1.8vw, 0.88rem)', 
-                                                                         lineHeight: '1.35',
+                                                                         fontSize: 'var(--text-sm)', 
+                                                                         lineHeight: '1.45',
                                                                          display: '-webkit-box',
                                                                          WebkitLineClamp: 2,
                                                                          WebkitBoxOrient: 'vertical',
@@ -449,23 +379,24 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
 
                                                              {c.direccion && (
                                                                  <div 
-                                                                     className="d-flex align-items-center gap-1 text-muted mb-2 mt-auto"
-                                                                     style={{ fontSize: 'clamp(0.68rem, 1.6vw, 0.78rem)' }}
+                                                                     className="d-flex align-items-center gap-1 text-muted mb-3 mt-auto"
+                                                                     style={{ fontSize: 'var(--text-sm)' }}
                                                                  >
-                                                                     <MapPin size={12} className="text-danger flex-shrink-0" />
+                                                                     <MapPin size={14} className="text-danger flex-shrink-0" />
                                                                      <span className="text-truncate" title={c.direccion}>{c.direccion}</span>
                                                                  </div>
                                                              )}
 
                                                              <div className="pt-2 border-top w-100 mt-auto">
                                                                  <Button 
-                                                                     className="btn-sm text-white d-flex align-items-center justify-content-center gap-1 gap-sm-2 py-1.5 py-sm-2 shadow-sm hover-scale w-100 border-0"
+                                                                     className="btn-sm text-white d-flex align-items-center justify-content-center gap-2 py-2 shadow-sm w-100 border-0"
                                                                      style={{ 
                                                                          backgroundColor: artiguistaColors.azul, 
-                                                                         fontSize: 'clamp(0.72rem, 1.8vw, 0.82rem)', 
+                                                                         fontSize: 'var(--text-sm)', 
                                                                          borderRadius: '8px', 
                                                                          color: '#ffffff',
-                                                                         fontWeight: 'bold'
+                                                                         fontWeight: 'bold',
+                                                                         transition: 'background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1)'
                                                                      }}
                                                                      onClick={() => {
                                                                          setConvenioSeleccionado(c);
@@ -488,6 +419,78 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                 </Container>
             </section>
 
+            {/* Sección del Carnet de Socio y Requisitos */}
+            <section className="py-5" style={{ backgroundColor: '#ffffff', borderTop: `1px solid ${artiguistaColors.gris[200]}` }}>
+                <Container>
+                    <Row className="align-items-center g-5">
+                        <Col lg={6}>
+                            <AnimatedSection direction="left">
+                                <h2
+                                    className="fw-bold mb-4"
+                                    style={{
+                                        color: artiguistaColors.azul,
+                                        fontSize: 'var(--text-heading)',
+                                        letterSpacing: '-0.025em',
+                                    }}
+                                >
+                                    ¿Cómo acceder a los descuentos?
+                                </h2>
+                                <p className="text-muted mb-4 prose-limit" style={{ fontSize: 'var(--text-body)', lineHeight: '1.7' }}>
+                                    Para disfrutar de los beneficios en los comercios adheridos, solo tenés que presentar tu <strong>Carnet de Socio</strong> junto con tu <strong>Cédula de Identidad</strong> y mantener tu cuota social al día.
+                                </p>
+                                
+                                {/* Pasos */}
+                                <div className="d-flex flex-column gap-3 mb-5">
+                                    <div className="d-flex gap-3 align-items-start">
+                                        <div className="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white shadow-sm tabular-nums" style={{ width: '32px', height: '32px', backgroundColor: artiguistaColors.azul, flexShrink: 0, fontSize: 'var(--text-sm)' }}>1</div>
+                                        <div>
+                                            <h4 className="fw-bold text-dark mb-1" style={{ fontSize: 'var(--text-body)' }}>Asociate al Círculo Policial</h4>
+                                            <p className="text-muted mb-0" style={{ fontSize: 'var(--text-sm)' }}>Adquirí tu carnet oficial de socio para formar parte de la red de beneficios.</p>
+                                        </div>
+                                    </div>
+                                    <div className="d-flex gap-3 align-items-start">
+                                        <div className="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white shadow-sm tabular-nums" style={{ width: '32px', height: '32px', backgroundColor: artiguistaColors.doradoTexto, flexShrink: 0, fontSize: 'var(--text-sm)' }}>2</div>
+                                        <div>
+                                            <h4 className="fw-bold text-dark mb-1" style={{ fontSize: 'var(--text-body)' }}>Presentá el Carnet + tu C.I.</h4>
+                                            <p className="text-muted mb-0" style={{ fontSize: 'var(--text-sm)' }}>Al realizar tu compra en el comercio adherido, presentá tu carnet de socio junto a tu Cédula de Identidad.</p>
+                                        </div>
+                                    </div>
+                                    <div className="d-flex gap-3 align-items-start">
+                                        <div className="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white shadow-sm tabular-nums" style={{ width: '32px', height: '32px', backgroundColor: artiguistaColors.azul, flexShrink: 0, fontSize: 'var(--text-sm)' }}>3</div>
+                                        <div>
+                                            <h4 className="fw-bold text-dark mb-1" style={{ fontSize: 'var(--text-body)' }}>Disfrutá del Beneficio</h4>
+                                            <p className="text-muted mb-0" style={{ fontSize: 'var(--text-sm)' }}>El comercio te aplicará el descuento directo correspondiente (con la cuota social al día).</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <Link
+                                        href="/asociarse"
+                                        className="btn fw-bold border-0 shadow-sm d-inline-flex align-items-center"
+                                        style={{
+                                            backgroundColor: artiguistaColors.azul,
+                                            color: '#FFFFFF',
+                                            borderRadius: '50px',
+                                            padding: '0.875rem 1.75rem',
+                                            fontSize: 'var(--text-body)',
+                                            transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                                        }}
+                                    >
+                                        Quiero Asociarme y Obtener mi Carnet
+                                    </Link>
+                                </div>
+                            </AnimatedSection>
+                        </Col>
+                        <Col lg={6} className="d-flex align-items-center justify-content-center">
+                            <AnimatedSection direction="right" className="w-100">
+                                <CarnetSocioDigital />
+                            </AnimatedSection>
+                        </Col>
+                    </Row>
+                </Container>
+            </section>
+
             {/* Formulario de Marketing y Registro B2B */}
             <section 
                 id="sumarse"
@@ -500,14 +503,8 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                     <Row className="justify-content-center">
                         <Col lg={8} xl={7}>
                             <div className="text-center mb-5">
-                                <Badge 
-                                    className="px-3 py-2 mb-3 rounded-pill text-uppercase fw-bold"
-                                    style={{ backgroundColor: 'rgba(255,255,255,0.15)', color: '#ffffff', fontSize: '0.8rem' }}
-                                >
-                                    Alianzas Comerciales
-                                </Badge>
-                                <h2 className="display-6 fw-bold mb-3">¿Querés sumar tu comercio o institución?</h2>
-                                <p className="lead opacity-90 mx-auto" style={{ maxWidth: '600px' }}>
+                                <h2 className="fw-bold mb-3" style={{ fontSize: 'var(--text-heading)', letterSpacing: '-0.025em' }}>¿Querés sumar tu comercio o institución?</h2>
+                                <p className="opacity-90 mx-auto prose-limit" style={{ fontSize: 'var(--text-body)', lineHeight: '1.6' }}>
                                     Es un excelente canal de promoción. Ofrecé un descuento o beneficio a nuestros afiliados, dale presencia digital a tu marca en nuestra web y atraé nuevos clientes.
                                 </p>
                             </div>
@@ -517,15 +514,15 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                     <Button
                                         onClick={() => setMostrarFormulario(true)}
                                         size="lg"
-                                        className="fw-bold hover-scale px-5 py-3"
+                                        className="fw-bold px-5 py-3"
                                         style={{
                                             backgroundColor: '#ffffff',
                                             color: artiguistaColors.azul,
                                             borderColor: '#ffffff',
                                             borderRadius: '50px',
-                                            fontSize: '1.1rem',
+                                            fontSize: 'var(--text-body)',
                                             boxShadow: '0 8px 30px rgba(0,0,0,0.15)',
-                                            transition: 'all 0.3s ease'
+                                            transition: 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1)'
                                         }}
                                     >
                                         Comenzar Registro de Alianza <Send size={18} className="ms-2" />
@@ -565,7 +562,7 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                                     <Row>
                                                         <Col md={6}>
                                                             <FormGroup className="mb-3">
-                                                                <Label for="comercio_nombre" className="small fw-semibold text-muted">Nombre del Comercio o Institución *</Label>
+                                                                <Label for="comercio_nombre" className="fw-semibold text-muted" style={{ fontSize: 'var(--text-sm)' }}>Nombre del comercio o institución *</Label>
                                                                 <Input
                                                                     type="text"
                                                                     id="comercio_nombre"
@@ -579,7 +576,7 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                                         </Col>
                                                         <Col md={6}>
                                                             <FormGroup className="mb-3">
-                                                                <Label for="contacto_nombre" className="small fw-semibold text-muted">Nombre de Contacto (Responsable) *</Label>
+                                                                <Label for="contacto_nombre" className="fw-semibold text-muted" style={{ fontSize: 'var(--text-sm)' }}>Nombre de contacto (responsable) *</Label>
                                                                 <Input
                                                                     type="text"
                                                                     id="contacto_nombre"
@@ -596,7 +593,7 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                                     <Row>
                                                         <Col md={6}>
                                                             <FormGroup className="mb-3">
-                                                                <Label for="email" className="small fw-semibold text-muted">Correo Electrónico *</Label>
+                                                                <Label for="email" className="fw-semibold text-muted" style={{ fontSize: 'var(--text-sm)' }}>Correo electrónico *</Label>
                                                                 <Input
                                                                     type="email"
                                                                     id="email"
@@ -610,7 +607,7 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                                         </Col>
                                                         <Col md={6}>
                                                             <FormGroup className="mb-3">
-                                                                <Label for="telefono" className="small fw-semibold text-muted">Teléfono de Contacto *</Label>
+                                                                <Label for="telefono" className="fw-semibold text-muted" style={{ fontSize: 'var(--text-sm)' }}>Teléfono de contacto *</Label>
                                                                 <Input
                                                                     type="tel"
                                                                     id="telefono"
@@ -627,7 +624,7 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                                     <Row>
                                                         <Col md={6}>
                                                             <FormGroup className="mb-3">
-                                                                <Label for="whatsapp" className="small fw-semibold text-muted">WhatsApp Comercial (Opcional)</Label>
+                                                                <Label for="whatsapp" className="fw-semibold text-muted" style={{ fontSize: 'var(--text-sm)' }}>WhatsApp comercial (opcional)</Label>
                                                                 <Input
                                                                     type="text"
                                                                     id="whatsapp"
@@ -640,7 +637,7 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                                         </Col>
                                                         <Col md={6}>
                                                             <FormGroup className="mb-3">
-                                                                <Label for="instagram" className="small fw-semibold text-muted">Instagram (Opcional)</Label>
+                                                                <Label for="instagram" className="fw-semibold text-muted" style={{ fontSize: 'var(--text-sm)' }}>Instagram (opcional)</Label>
                                                                 <Input
                                                                     type="text"
                                                                     id="instagram"
@@ -654,7 +651,7 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                                     </Row>
 
                                                     <FormGroup className="mb-4">
-                                                        <Label for="propuesta" className="small fw-semibold text-muted">Propuesta de Beneficio / Comentarios *</Label>
+                                                        <Label for="propuesta" className="fw-semibold text-muted" style={{ fontSize: 'var(--text-sm)' }}>Propuesta de beneficio / comentarios *</Label>
                                                         <Input
                                                             type="textarea"
                                                             id="propuesta"
@@ -735,15 +732,15 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                 )}
                             </div>
                             <div>
-                                <span className="small text-white-50 text-uppercase fw-bold tracking-wider" style={{ fontSize: '0.7rem' }}>
-                                    Convenio / {convenioSeleccionado.categoria}
+                                <span className="text-white-50 fw-semibold d-block mb-1" style={{ fontSize: 'var(--text-sm)' }}>
+                                    Convenio · {convenioSeleccionado.categoria}
                                 </span>
-                                <h4 className="m-0 fw-bold text-white lh-sm" style={{ fontSize: '1.25rem' }}>{convenioSeleccionado.nombre}</h4>
+                                <h4 className="m-0 fw-bold text-white lh-sm" style={{ fontSize: 'var(--text-body)' }}>{convenioSeleccionado.nombre}</h4>
                             </div>
                         </div>
                         <button 
                             onClick={() => setModalAbierto(false)}
-                            className="btn border-0 text-white p-2 hover-scale bg-white bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center"
+                            className="btn border-0 text-white p-2 bg-white bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center"
                             style={{ width: '36px', height: '36px' }}
                             aria-label="Cerrar"
                         >
@@ -754,14 +751,14 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                     <ModalBody className="p-4 bg-white">
                         {/* Beneficio destacado */}
                         <div className="mb-4">
-                            <span className="small text-muted d-block mb-1 fw-semibold text-uppercase" style={{ fontSize: '0.75rem' }}>Beneficio Especial:</span>
+                            <span className="text-muted d-block mb-1 fw-semibold" style={{ fontSize: 'var(--text-sm)' }}>Beneficio especial</span>
                             <div 
-                                className="h5 fw-bold px-3 py-2 rounded-3 text-center" 
+                                className="fw-bold px-3 py-2 rounded-3 text-center" 
                                 style={{ 
                                     color: artiguistaColors.rojo, 
                                     backgroundColor: `${artiguistaColors.rojo}10`,
                                     border: `1px solid ${artiguistaColors.rojo}20`,
-                                    letterSpacing: '0.3px'
+                                    fontSize: 'var(--text-body)'
                                 }}
                             >
                                 {convenioSeleccionado.beneficio}
@@ -771,8 +768,8 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                         {/* Descripción completa */}
                         {convenioSeleccionado.descripcion && (
                             <div className="mb-4">
-                                <span className="small text-muted d-block mb-1 fw-semibold text-uppercase" style={{ fontSize: '0.75rem' }}>Detalles del Convenio:</span>
-                                <p className="text-dark m-0" style={{ fontSize: '0.95rem', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>
+                                <span className="text-muted d-block mb-1 fw-semibold" style={{ fontSize: 'var(--text-sm)' }}>Detalles del convenio</span>
+                                <p className="text-dark m-0 prose-limit" style={{ fontSize: 'var(--text-body)', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>
                                     {convenioSeleccionado.descripcion}
                                 </p>
                             </div>
@@ -783,26 +780,26 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                             <div className="mb-4 p-3 bg-light rounded-3 d-flex align-items-start gap-2">
                                 <MapPin size={18} className="text-danger flex-shrink-0 mt-0.5" />
                                 <div>
-                                    <span className="small text-muted d-block fw-semibold text-uppercase" style={{ fontSize: '0.7rem' }}>Ubicación / Dirección:</span>
-                                    <span className="text-dark small fw-medium">{convenioSeleccionado.direccion}</span>
+                                    <span className="text-muted d-block fw-semibold" style={{ fontSize: 'var(--text-sm)' }}>Ubicación / Dirección</span>
+                                    <span className="text-dark fw-medium" style={{ fontSize: 'var(--text-sm)' }}>{convenioSeleccionado.direccion}</span>
                                 </div>
                             </div>
                         )}
 
                         {/* Botones de contacto */}
                         <div className="d-flex flex-column gap-2 pt-3 border-top w-100">
-                            <span className="small text-muted d-block mb-1 fw-semibold text-uppercase" style={{ fontSize: '0.75rem' }}>Opciones de contacto:</span>
+                            <span className="text-muted d-block mb-1 fw-semibold" style={{ fontSize: 'var(--text-sm)' }}>Opciones de contacto</span>
                             
                             {convenioSeleccionado.whatsapp && (
                                 <a 
                                     href={`https://wa.me/${convenioSeleccionado.whatsapp.replace(/[^0-9]/g, '')}`} 
                                     target="_blank" 
                                     rel="noopener noreferrer"
-                                    className="btn btn-success text-white d-flex align-items-center justify-content-center gap-2 py-2.5 shadow-sm hover-scale w-100"
+                                    className="btn btn-success text-white d-flex align-items-center justify-content-center gap-2 py-2.5 shadow-sm w-100"
                                     style={{ 
                                         backgroundColor: '#25D366', 
                                         borderColor: '#25D366', 
-                                        fontSize: '0.9rem', 
+                                        fontSize: 'var(--text-sm)', 
                                         borderRadius: '8px', 
                                         color: '#ffffff',
                                         fontWeight: 'bold',
@@ -819,11 +816,11 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                     href={convenioSeleccionado.sitio_web.startsWith('http') ? convenioSeleccionado.sitio_web : `https://${convenioSeleccionado.sitio_web}`} 
                                     target="_blank" 
                                     rel="noopener noreferrer"
-                                    className="btn text-white d-flex align-items-center justify-content-center gap-2 py-2.5 shadow-sm hover-scale w-100"
+                                    className="btn text-white d-flex align-items-center justify-content-center gap-2 py-2.5 shadow-sm w-100"
                                     style={{ 
                                         backgroundColor: artiguistaColors.azul, 
                                         borderColor: artiguistaColors.azul, 
-                                        fontSize: '0.9rem', 
+                                        fontSize: 'var(--text-sm)', 
                                         borderRadius: '8px', 
                                         color: '#ffffff',
                                         fontWeight: 'bold',
@@ -840,11 +837,11 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                                     href={convenioSeleccionado.instagram.startsWith('http') ? convenioSeleccionado.instagram : `https://instagram.com/${convenioSeleccionado.instagram.replace('@', '')}`} 
                                     target="_blank" 
                                     rel="noopener noreferrer"
-                                    className="btn text-white d-flex align-items-center justify-content-center gap-2 py-2.5 shadow-sm hover-scale w-100"
+                                    className="btn text-white d-flex align-items-center justify-content-center gap-2 py-2.5 shadow-sm w-100"
                                     style={{ 
                                         backgroundColor: '#E1306C', 
                                         borderColor: '#E1306C', 
-                                        fontSize: '0.9rem', 
+                                        fontSize: 'var(--text-sm)', 
                                         borderRadius: '8px', 
                                         color: '#ffffff',
                                         fontWeight: 'bold',
@@ -859,11 +856,11 @@ export default function ConveniosClient({ initialConvenios }: ConveniosClientPro
                             {convenioSeleccionado.telefono && (
                                 <a 
                                     href={`tel:${convenioSeleccionado.telefono.replace(/[^0-9+]/g, '')}`} 
-                                    className="btn text-white d-flex align-items-center justify-content-center gap-2 py-2.5 shadow-sm hover-scale w-100"
+                                    className="btn text-white d-flex align-items-center justify-content-center gap-2 py-2.5 shadow-sm w-100"
                                     style={{ 
                                         backgroundColor: artiguistaColors.azulOscuro, 
                                         borderColor: artiguistaColors.azulOscuro, 
-                                        fontSize: '0.9rem', 
+                                        fontSize: 'var(--text-sm)', 
                                         borderRadius: '8px', 
                                         color: '#ffffff',
                                         fontWeight: 'bold',
