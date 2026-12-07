@@ -1,175 +1,212 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Container, Row, Col } from 'reactstrap';
 import Image from 'next/image';
 import { artiguistaColors } from '@/styles/colors';
-import AnimatedSection from '@/components/AnimatedSection';
+import PageMasthead from '@/components/layout/PageMasthead';
 import { X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 
-const galerias = {
-    sede: [
-        { src: '/images/fachada-circulo-policial-san-jose.webp', alt: 'Fachada sede Ituzaingó', caption: 'Sede Central - Ituzaingó' },
-        { src: '/images/salon-chico-circulo-policial-san-jose.webp', alt: 'Salones de Eventos', caption: 'Salones Sociales para Fiestas' },
-    ],
-    cabanas: [
-        { src: '/images/cabañas-ordeig-circulo-policial-san-jose.webp', alt: 'Cabañas Ordeig', caption: 'Balneario Ordeig' },
-    ],
-    eventos: [
-        { src: '/images/hogar-estudiantil-san-jose-de-mayo-circulo-policial.webp', alt: 'Hogar Estudiantil', caption: 'Convenio Hogar Estudiantil' },
-    ],
-};
+interface FotoGaleria {
+    src: string;
+    alt: string;
+    caption: string;
+    categoria: 'sede' | 'cabanas' | 'convenios';
+}
 
-// Aplanamos todas las imágenes para el lightbox global
-const todasLasImagenes = [...galerias.sede, ...galerias.cabanas, ...galerias.eventos];
+const fotosGaleria: FotoGaleria[] = [
+    {
+        src: '/images/fachada-circulo-policial-san-jose.webp',
+        alt: 'Fachada sede Ituzaingó',
+        caption: 'Sede Central en calle Ituzaingó',
+        categoria: 'sede',
+    },
+    {
+        src: '/images/salon-chico-circulo-policial-san-jose.webp',
+        alt: 'Salones de Eventos',
+        caption: 'Salones Sociales para Fiestas',
+        categoria: 'sede',
+    },
+    {
+        src: '/images/cabañas-ordeig-circulo-policial-san-jose.webp',
+        alt: 'Cabañas Ordeig',
+        caption: 'Cabañas en Balneario Ordeig',
+        categoria: 'cabanas',
+    },
+    {
+        src: '/images/hogar-estudiantil-san-jose-de-mayo-circulo-policial.webp',
+        alt: 'Hogar Estudiantil',
+        caption: 'Convenio Hogar Estudiantil',
+        categoria: 'convenios',
+    },
+];
+
+const categorias = [
+    { id: 'todas', label: 'Todas' },
+    { id: 'sede', label: 'Sede Central' },
+    { id: 'cabanas', label: 'Balneario Ordeig' },
+    { id: 'convenios', label: 'Convenios' },
+] as const;
 
 export default function GaleriaPage() {
+    const [categoriaActiva, setCategoriaActiva] = useState<string>('todas');
     const [selectedImage, setSelectedImage] = useState<number | null>(null);
 
-    const openLightbox = (imgSrc: string) => {
-        const index = todasLasImagenes.findIndex(img => img.src === imgSrc);
-        if (index !== -1) setSelectedImage(index);
-    };
+    const fotosFiltradas =
+        categoriaActiva === 'todas'
+            ? fotosGaleria
+            : fotosGaleria.filter((f) => f.categoria === categoriaActiva);
 
     const closeLightbox = () => setSelectedImage(null);
-    const nextImage = () => setSelectedImage((prev) => (prev !== null ? (prev + 1) % todasLasImagenes.length : null));
-    const prevImage = () => setSelectedImage((prev) => (prev !== null ? (prev - 1 + todasLasImagenes.length) % todasLasImagenes.length : null));
+    const nextImage = () =>
+        setSelectedImage((prev) =>
+            prev !== null ? (prev + 1) % fotosFiltradas.length : null
+        );
+    const prevImage = () =>
+        setSelectedImage((prev) =>
+            prev !== null ? (prev - 1 + fotosFiltradas.length) % fotosFiltradas.length : null
+        );
 
-    const renderFoto = (foto: { src: string; alt: string; caption: string }, idx: number, delay: number) => (
-        <Col xs={6} md={6} lg={4} key={idx} className="d-flex">
-            <AnimatedSection delay={delay} direction="up" className="w-100 h-100 d-flex flex-column">
-                <div
-                    className="gallery-item-container w-100 h-100 d-flex flex-column"
-                    style={{
-                        padding: 'clamp(8px, 1.5vw, 14px)',
-                        backgroundColor: '#fff',
-                        borderRadius: 'clamp(0.85rem, 2vw, 1.25rem)',
-                        boxShadow: '0 4px 20px rgba(0,0,0,0.06)',
-                        cursor: 'pointer'
-                    }}
-                    onClick={() => openLightbox(foto.src)}
-                >
-                    <div
-                        style={{
-                            position: 'relative',
-                            aspectRatio: '16/9',
-                            borderRadius: 'clamp(0.6rem, 1.5vw, 0.8rem)',
-                            overflow: 'hidden',
-                        }}
-                    >
-                        <Image
-                            src={foto.src}
-                            alt={foto.alt}
-                            fill
-                            style={{ objectFit: 'cover' }}
-                            className="transition-all duration-500 hover-scale"
-                            sizes="(max-width: 768px) 50vw, (max-width: 1200px) 50vw, 33vw"
-                        />
-                        <div className="gallery-overlay d-flex align-items-center justify-content-center opacity-0 transition-all">
-                            <Maximize2 className="text-white" size={24} />
-                        </div>
-                    </div>
-                    <div className="pt-2 pt-sm-3 pb-1 px-1 mt-auto">
-                        <p 
-                            className="mb-0 fw-bold text-center lh-sm" 
-                            style={{ 
-                                color: artiguistaColors.azulOscuro,
-                                fontSize: 'clamp(0.78rem, 2vw, 0.95rem)',
-                                display: '-webkit-box',
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: 'vertical',
-                                overflow: 'hidden',
-                                minHeight: '2.4em'
-                            }}
-                        >
-                            {foto.caption}
-                        </p>
-                    </div>
-                </div>
-            </AnimatedSection>
-        </Col>
-    );
+    useEffect(() => {
+        if (selectedImage === null) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowRight') nextImage();
+            if (e.key === 'ArrowLeft') prevImage();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    });
 
     return (
         <main style={{ backgroundColor: '#F9FAFB', minHeight: '100vh' }}>
-            {/* Hero */}
-            <section
-                style={{
-                    background: `linear-gradient(135deg, ${artiguistaColors.azulOscuro} 0%, ${artiguistaColors.azul} 100%)`,
-                    color: artiguistaColors.blanco,
-                    padding: '6rem 0',
-                    textAlign: 'center',
-                    position: 'relative',
-                    overflow: 'hidden'
-                }}
-            >
-                {/* Patrón sutil de fondo */}
-                <div style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    opacity: 0.1,
-                    backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)',
-                    backgroundSize: '30px 30px',
-                    pointerEvents: 'none'
-                }}></div>
+            <PageMasthead
+                title="Galería Institucional"
+                description="Recorrido visual por nuestra sede, salones, cabañas en Ordeig y espacios de convenio."
+            />
 
-                <Container className="position-relative">
-                    <AnimatedSection direction="none">
-                        <h1 className="display-3 fw-bold mb-3" style={{ textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>
-                            Galería Institucional
-                        </h1>
-                        <p className="lead opacity-90 mx-auto" style={{ maxWidth: '600px', fontSize: '1.25rem' }}>
-                            Conocé nuestras instalaciones y el compromiso con la familia policial de San José
-                        </p>
-                    </AnimatedSection>
-                </Container>
-            </section>
-
-            {/* Grilla Unificada de Galería */}
-            <section className="section-padding overflow-hidden">
+            <section className="py-4 py-md-5">
                 <Container>
-                    <AnimatedSection>
-                        <div className="text-center mb-5">
-                            <h2 className="display-5 fw-bold mb-2" style={{ color: artiguistaColors.azul }}>
-                                Nuestras Instalaciones y Actividades
-                            </h2>
-                            <div className="mx-auto" style={{ width: '80px', height: '4px', backgroundColor: artiguistaColors.dorado, borderRadius: '2px' }}></div>
-                            <p className="text-muted mt-3 mx-auto" style={{ maxWidth: '600px' }}>
-                                Un recorrido visual por los espacios y servicios que el Círculo Policial ofrece a sus asociados.
-                            </p>
-                        </div>
-                    </AnimatedSection>
-                    <Row className="g-2 g-sm-3 g-md-4">
-                        {todasLasImagenes.map((foto, idx) => renderFoto(foto, idx, idx * 0.05))}
+                    {/* Barra de pestañas por categoría */}
+                    <div
+                        role="tablist"
+                        aria-label="Filtrar galería por espacio"
+                        className="d-flex flex-wrap align-items-center gap-1 gap-md-2 w-100 justify-content-center border-bottom mb-4"
+                        style={{ borderColor: artiguistaColors.gris[200] }}
+                    >
+                        {categorias.map((cat) => {
+                            const active = categoriaActiva === cat.id;
+                            return (
+                                <button
+                                    key={cat.id}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={active}
+                                    onClick={() => {
+                                        setSelectedImage(null);
+                                        setCategoriaActiva(cat.id);
+                                    }}
+                                    className="bg-transparent border-0 flex-shrink-0"
+                                    style={{
+                                        color: active ? artiguistaColors.azul : artiguistaColors.gris[600],
+                                        borderBottom: active ? `2px solid ${artiguistaColors.azul}` : '2px solid transparent',
+                                        fontSize: 'var(--text-sm)',
+                                        fontWeight: active ? 700 : 500,
+                                        padding: '0.625rem 1rem',
+                                        whiteSpace: 'nowrap',
+                                        cursor: 'pointer',
+                                        transition: 'color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                                    }}
+                                >
+                                    {cat.label}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Grilla de fotos */}
+                    <Row className="g-4">
+                        {fotosFiltradas.map((foto, idx) => (
+                            <Col xs={12} sm={6} lg={4} key={foto.src} className="d-flex">
+                                <button
+                                    type="button"
+                                    className="editorial-card gallery-item-btn w-100 h-100 d-flex flex-column overflow-hidden p-0 text-start"
+                                    style={{ cursor: 'pointer' }}
+                                    onClick={() => setSelectedImage(idx)}
+                                    aria-label={`Ampliar ${foto.caption}`}
+                                >
+                                    <div
+                                        className="position-relative w-100 overflow-hidden"
+                                        style={{
+                                            aspectRatio: '16/10',
+                                            backgroundColor: artiguistaColors.superficieSutil,
+                                            borderBottom: `1px solid ${artiguistaColors.gris[200]}`,
+                                        }}
+                                    >
+                                        <Image
+                                            src={foto.src}
+                                            alt={foto.alt}
+                                            fill
+                                            style={{ objectFit: 'cover' }}
+                                            className="gallery-card-img"
+                                            sizes="(max-width: 575px) 100vw, (max-width: 991px) 50vw, 33vw"
+                                        />
+                                        <div className="gallery-overlay d-flex align-items-center justify-content-center opacity-0">
+                                            <Maximize2 className="text-white" size={22} />
+                                        </div>
+                                    </div>
+                                    <div className="p-3 w-100">
+                                        <p
+                                            className="mb-0 fw-semibold lh-sm"
+                                            style={{
+                                                color: artiguistaColors.negro,
+                                                fontSize: 'var(--text-sm)',
+                                            }}
+                                        >
+                                            {foto.caption}
+                                        </p>
+                                    </div>
+                                </button>
+                            </Col>
+                        ))}
                     </Row>
                 </Container>
             </section>
 
             {/* Lightbox */}
-            {selectedImage !== null && (
+            {selectedImage !== null && fotosFiltradas[selectedImage] && (
                 <div
                     className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-95"
                     style={{ zIndex: 10000 }}
                     onClick={closeLightbox}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Visor de galería institucional"
                 >
                     <button
+                        type="button"
                         className="position-absolute top-0 end-0 m-3 m-md-4 btn btn-link text-white p-2"
                         style={{ zIndex: 50, cursor: 'pointer' }}
-                        onClick={(e) => { e.stopPropagation(); closeLightbox(); }}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            closeLightbox();
+                        }}
                         aria-label="Cerrar galería"
                     >
-                        <X size={36} />
+                        <X size={32} />
                     </button>
 
                     <button
+                        type="button"
                         className="position-absolute start-0 top-50 translate-middle-y m-2 m-md-4 btn btn-link text-white p-2"
                         style={{ zIndex: 20, cursor: 'pointer' }}
-                        onClick={(e) => { e.stopPropagation(); prevImage(); }}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            prevImage();
+                        }}
+                        aria-label="Foto anterior"
                     >
-                        <ChevronLeft size={48} />
+                        <ChevronLeft size={40} />
                     </button>
 
                     <div
@@ -178,49 +215,62 @@ export default function GaleriaPage() {
                     >
                         <div className="position-relative w-100 h-100">
                             <Image
-                                src={todasLasImagenes[selectedImage].src}
-                                alt="Imagen ampliada"
+                                src={fotosFiltradas[selectedImage].src}
+                                alt={fotosFiltradas[selectedImage].alt}
                                 fill
                                 style={{ objectFit: 'contain' }}
                                 className="img-fluid"
                             />
                         </div>
                         <div className="mt-3 text-white text-center">
-                            <h4 className="h5 fw-bold mb-1">{todasLasImagenes[selectedImage].caption}</h4>
-                            <p className="small opacity-75">Foto {selectedImage + 1} de {todasLasImagenes.length}</p>
+                            <h2 className="fw-bold mb-1" style={{ fontSize: 'var(--text-body)' }}>
+                                {fotosFiltradas[selectedImage].caption}
+                            </h2>
+                            <p className="mb-0 opacity-75 tabular-nums" style={{ fontSize: 'var(--text-sm)' }}>
+                                Foto {selectedImage + 1} de {fotosFiltradas.length}
+                            </p>
                         </div>
                     </div>
 
                     <button
+                        type="button"
                         className="position-absolute end-0 top-50 translate-middle-y m-2 m-md-4 btn btn-link text-white p-2"
                         style={{ zIndex: 20, cursor: 'pointer' }}
-                        onClick={(e) => { e.stopPropagation(); nextImage(); }}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            nextImage();
+                        }}
+                        aria-label="Foto siguiente"
                     >
-                        <ChevronRight size={48} />
+                        <ChevronRight size={40} />
                     </button>
                 </div>
             )}
 
             <style jsx>{`
-                .gallery-item-container:hover .gallery-overlay {
-                    opacity: 1;
-                    background: rgba(0, 72, 173, 0.3);
-                }
-                .hover-scale {
-                    transition: transform 0.7s ease;
-                }
-                .gallery-item-container:hover .hover-scale {
-                    transform: scale(1.1);
-                }
                 .gallery-overlay {
                     position: absolute;
-                    top: 0;
-                    left: 0;
-                    right: 0;
-                    bottom: 0;
+                    inset: 0;
+                    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
                 }
-                .transition-all {
-                    transition: all 0.3s ease;
+                .gallery-item-btn:hover .gallery-overlay {
+                    opacity: 1;
+                    background: rgba(1, 11, 26, 0.35);
+                }
+                :global(.gallery-card-img) {
+                    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+                }
+                .gallery-item-btn:hover :global(.gallery-card-img) {
+                    transform: scale(1.03);
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .gallery-overlay,
+                    :global(.gallery-card-img) {
+                        transition: none;
+                    }
+                    .gallery-item-btn:hover :global(.gallery-card-img) {
+                        transform: none;
+                    }
                 }
             `}</style>
         </main>

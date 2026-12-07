@@ -10,6 +10,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import GalleryGrid from './GalleryGrid';
 import { generateArticleSchema } from '@/lib/structured-data/schemas';
+import PageMasthead from '@/components/layout/PageMasthead';
 
 export async function generateMetadata(
     { params }: { params: Promise<{ id: string }> }
@@ -20,12 +21,12 @@ export async function generateMetadata(
     if (!post) return { title: 'Noticia no encontrada' };
 
     const title = `${post.title} | Círculo Policial San José`;
-    const description = post.seoDescription || post.subtitle || `Novedad del Círculo Policial San José: ${post.title}`;
+    const description =
+        post.seoDescription || post.subtitle || `Novedad del Círculo Policial San José: ${post.title}`;
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.circulopolicialsj.org.uy';
     const cleanSiteUrl = siteUrl.endsWith('/') ? siteUrl.slice(0, -1) : siteUrl;
     const url = `${cleanSiteUrl}/noticias/${post.slug || post.id}`;
-    
-    // Servir imagen 1200x630 optimizada (< 150 KB JPEG) para WhatsApp, Facebook y Twitter
+
     const hasImage = Boolean(post.imageUrl || post.image_url);
     const ogImageUrl = hasImage
         ? `${cleanSiteUrl}/api/og/noticia?id=${post.id}`
@@ -34,7 +35,9 @@ export async function generateMetadata(
     return {
         title,
         description,
-        keywords: post.seoKeywords || 'noticias policiales, circulo policial san jose, circulo policial uruguay, jefatura de policia',
+        keywords:
+            post.seoKeywords ||
+            'noticias policiales, circulo policial san jose, circulo policial uruguay, jefatura de policia',
         openGraph: {
             title: post.title,
             description,
@@ -48,7 +51,7 @@ export async function generateMetadata(
                     height: 630,
                     type: 'image/jpeg',
                     alt: post.title,
-                }
+                },
             ],
             locale: 'es_UY',
             type: 'article',
@@ -60,7 +63,7 @@ export async function generateMetadata(
             title: post.title,
             description,
             images: [ogImageUrl],
-        }
+        },
     };
 }
 
@@ -87,166 +90,165 @@ export default async function DetalleNoticiaPage({ params }: { params: Promise<{
     const rawImageUrl = post.imageUrl || '/images/logo-circulo-policial.png';
     const cleanSiteUrl = siteUrl.endsWith('/') ? siteUrl.slice(0, -1) : siteUrl;
     const cleanRawImageUrl = rawImageUrl.startsWith('/') ? rawImageUrl : `/${rawImageUrl}`;
-    const absoluteImageUrl = rawImageUrl.startsWith('http') ? rawImageUrl : `${cleanSiteUrl}${cleanRawImageUrl}`;
+    const absoluteImageUrl = rawImageUrl.startsWith('http')
+        ? rawImageUrl
+        : `${cleanSiteUrl}${cleanRawImageUrl}`;
 
     const schemaData = generateArticleSchema({
         title: post.title,
         description: post.seoDescription || post.subtitle || `Novedad institucional: ${post.title}`,
         imageUrl: absoluteImageUrl,
         createdAt: post.createdAt,
-        author: post.author
+        author: post.author,
     });
 
+    const getCategoryColor = (category?: string) => {
+        switch (category) {
+            case 'Eventos':
+                return artiguistaColors.rojo;
+            case 'Beneficios':
+                return artiguistaColors.doradoTexto;
+            case 'Comunicado':
+                return artiguistaColors.negro;
+            default:
+                return artiguistaColors.azul;
+        }
+    };
+
     return (
-        <article style={{ backgroundColor: '#F9FAFB', minHeight: '100vh', paddingBottom: '6rem', overflowX: 'hidden' }}>
+        <article style={{ backgroundColor: '#F9FAFB', minHeight: '100vh', paddingBottom: '5rem', overflowX: 'hidden' }}>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
                     __html: JSON.stringify(schemaData),
                 }}
             />
-            {/* Cabecera / Hero con diseño premium */}
-            <div
-                style={{
-                    position: 'relative',
-                    minHeight: '350px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    background: `linear-gradient(135deg, ${artiguistaColors.azulOscuro} 0%, ${artiguistaColors.azul} 100%)`,
-                    padding: '80px 0',
-                    overflow: 'hidden'
-                }}
-            >
-                {/* Patrón sutil de fondo */}
-                <div style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    opacity: 0.1,
-                    backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)',
-                    backgroundSize: '30px 30px',
-                    pointerEvents: 'none'
-                }}></div>
 
-                <div className="container position-relative">
-                    <div className="row justify-content-center">
-                        <div className="col-lg-10">
-                            <Link href="/noticias" className="btn btn-outline-light btn-sm rounded-pill mb-4 px-3 d-inline-flex align-items-center gap-2" style={{ borderColor: 'rgba(255,255,255,0.3)' }}>
-                                <ArrowLeft size={16} /> Volver a Noticias
-                            </Link>
+            <PageMasthead
+                backLink={{ href: '/noticias', label: 'Volver a noticias' }}
+                title={post.title}
+                titleColor={artiguistaColors.negro}
+                description={post.subtitle || undefined}
+                meta={
+                    <div className="d-flex flex-wrap align-items-center gap-2">
+                        <span
+                            className="fw-bold"
+                            style={{
+                                color: getCategoryColor(post.category),
+                                fontSize: 'var(--text-sm)',
+                            }}
+                        >
+                            {post.category || 'Institucional'}
+                        </span>
+                        <span className="text-muted" style={{ fontSize: 'var(--text-sm)' }}>·</span>
+                        <span
+                            className="d-inline-flex align-items-center gap-1 text-muted tabular-nums"
+                            style={{ fontSize: 'var(--text-sm)' }}
+                        >
+                            <Calendar size={14} />
+                            {post.createdAt
+                                ? new Date(post.createdAt).toLocaleDateString('es-UY', {
+                                      weekday: 'long',
+                                      day: 'numeric',
+                                      month: 'long',
+                                      year: 'numeric',
+                                  })
+                                : 'Reciente'}
+                        </span>
+                        <span className="text-muted" style={{ fontSize: 'var(--text-sm)' }}>·</span>
+                        <span
+                            className="d-inline-flex align-items-center gap-1 text-muted"
+                            style={{ fontSize: 'var(--text-sm)' }}
+                        >
+                            <User size={14} />
+                            {post.author || 'Admin'}
+                        </span>
+                    </div>
+                }
+            />
 
-                            <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
-                                <span className={`badge px-3 py-2 rounded-pill shadow-sm`} style={{
-                                    backgroundColor: post.category === 'Eventos' ? artiguistaColors.rojo :
-                                        post.category === 'Beneficios' ? artiguistaColors.dorado :
-                                            post.category === 'Comunicado' ? artiguistaColors.negro : artiguistaColors.azul,
-                                    color: 'white'
-                                }}>
-                                    {post.category || 'Institucional'}
-                                </span>
-                                <div className="d-flex align-items-center gap-2 text-white-50 small">
-                                    <Calendar size={14} />
-                                    {post.createdAt
-                                        ? new Date(post.createdAt).toLocaleDateString('es-UY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-                                        : 'Reciente'
-                                    }
+            <div className="container py-4 py-md-5">
+                <div className="row justify-content-center">
+                    <div className="col-lg-9 col-xl-8">
+                        <div className="editorial-card-static p-4 p-md-5">
+                            {post.imageUrl && (
+                                <div
+                                    className="mb-4 mb-md-5 overflow-hidden"
+                                    style={{
+                                        position: 'relative',
+                                        aspectRatio: '16/9',
+                                        width: '100%',
+                                        borderRadius: '0.75rem',
+                                        border: `1px solid ${artiguistaColors.gris[200]}`,
+                                        backgroundColor: artiguistaColors.superficieSutil,
+                                    }}
+                                >
+                                    <Image
+                                        src={post.imageUrl}
+                                        alt={post.title}
+                                        fill
+                                        unoptimized
+                                        style={{ objectFit: 'contain' }}
+                                        priority
+                                    />
                                 </div>
-                                <div className="d-flex align-items-center gap-2 text-white-50 small ms-lg-2">
-                                    <User size={14} />
-                                    {post.author || 'Admin'}
-                                </div>
+                            )}
+
+                            <div className="rich-content">
+                                <div
+                                    dangerouslySetInnerHTML={{
+                                        __html: post.content.replace(/&nbsp;|\u00A0/g, ' '),
+                                    }}
+                                />
                             </div>
 
-                            <h1 className="display-4 fw-bold text-white mb-3" style={{
-                                lineHeight: '1.2',
-                                textShadow: '0 2px 4px rgba(0,0,0,0.1)'
-                            }}>{post.title}</h1>
-                            {post.subtitle && (
-                                <p className="lead text-white opacity-90 mb-0" style={{
-                                    maxWidth: '800px',
-                                    fontSize: '1.3rem'
-                                }}>{post.subtitle}</p>
+                            {post.galleryUrls && post.galleryUrls.length > 0 && (
+                                <GalleryGrid images={post.galleryUrls} />
                             )}
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            {/* Contenido Principal con Contenedor Premium */}
-            <div className="container" style={{ marginTop: '-60px', position: 'relative', zIndex: 10 }}>
-                <div className="row justify-content-center">
-                    <div className="col-lg-10">
-                        <div className="bg-white rounded-4 shadow-lg overflow-hidden border-0">
-                            {/* Imagen Destacada de Gran Calidad */}
-                            <div className="p-4 p-md-5 pb-0">
-                                {post.imageUrl && (
-                                    <div
-                                        className="mx-auto shadow-sm overflow-hidden"
+                            <div
+                                className="mt-5 pt-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4"
+                                style={{ borderTop: `1px solid ${artiguistaColors.gris[200]}` }}
+                            >
+                                <div>
+                                    <h4
+                                        className="fw-bold mb-2"
                                         style={{
-                                            position: 'relative',
-                                            aspectRatio: '16/9',
-                                            width: '100%',
-                                            maxWidth: '800px', // Tope para que no sea gigante
-                                            borderRadius: '1rem',
-                                            backgroundColor: '#f8f9fa'
+                                            color: artiguistaColors.gris[700],
+                                            fontSize: 'var(--text-sm)',
                                         }}
                                     >
-                                        <Image
-                                            src={post.imageUrl}
-                                            alt={post.title}
-                                            fill
-                                            unoptimized
-                                            style={{ objectFit: 'contain' }}
-                                            priority
-                                        />
-
-                                    </div>
-                                )}
-                            </div>
-
-                            <div className="p-4 p-md-5">
-                                <div className="row">
-                                    <div className="col-lg-12">
-                                        <div
-                                            className="content-body rich-content"
-                                            style={{
-                                                fontSize: '1.25rem',
-                                                lineHeight: '1.9',
-                                                color: '#2D3748',
-                                            }}
-                                        >
-                                            {/* Renderizamos el contenido HTML */}
-                                            <div
-                                                dangerouslySetInnerHTML={{ __html: post.content.replace(/&nbsp;|\u00A0/g, ' ') }}
-                                            />
-                                        </div>
-
-                                        {/* Galería de Fotos (Opción 2) */}
-                                        {post.galleryUrls && post.galleryUrls.length > 0 && (
-                                            <GalleryGrid images={post.galleryUrls} />
-                                        )}
-
-                                        <div className="mt-5 pt-5 border-top d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4">
-                                            <div>
-                                                <h4 className="h6 fw-bold text-uppercase tracking-wider mb-2 text-muted">¿Crees que sea útil para otros?</h4>
-                                                <ShareButton title={post.title} text={post.subtitle || ''} url={`${cleanSiteUrl}/noticias/${post.slug || post.id}`} />
-                                            </div>
-                                            <div className="text-md-end">
-                                                <p className="small text-muted mb-0">Publicado por</p>
-                                                <p className="fw-bold text-dark mb-0">{post.author || 'Administración Círculo Policial'}</p>
-                                            </div>
-                                        </div>
-                                    </div>
+                                        Compartir esta novedad
+                                    </h4>
+                                    <ShareButton
+                                        title={post.title}
+                                        text={post.subtitle || ''}
+                                        url={`${cleanSiteUrl}/noticias/${post.slug || post.id}`}
+                                    />
+                                </div>
+                                <div className="text-md-end">
+                                    <p className="mb-0" style={{ color: artiguistaColors.gris[600], fontSize: 'var(--text-sm)' }}>
+                                        Publicado por
+                                    </p>
+                                    <p className="fw-bold mb-0" style={{ color: artiguistaColors.negro, fontSize: 'var(--text-body)' }}>
+                                        {post.author || 'Administración Círculo Policial'}
+                                    </p>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Pie de página de la noticia */}
-                        <div className="mt-4 text-center">
-                            <Link href="/noticias" className="btn btn-link text-decoration-none text-muted hover-text-blue transition-all">
-                                <ArrowLeft size={16} className="me-2" /> Leer más noticias institucionales
+                        <div className="mt-4">
+                            <Link
+                                href="/noticias"
+                                className="text-decoration-none fw-bold d-inline-flex align-items-center gap-2 hover-text-blue"
+                                style={{
+                                    color: artiguistaColors.azul,
+                                    fontSize: 'var(--text-sm)',
+                                    transition: 'color 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                                }}
+                            >
+                                <ArrowLeft size={16} />
+                                <span>Volver a todas las noticias</span>
                             </Link>
                         </div>
                     </div>

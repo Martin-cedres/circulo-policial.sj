@@ -101,7 +101,9 @@ export default function Header() {
                             { name: 'Noticias', href: '/noticias' },
                             { name: 'Contacto', href: '/contacto' },
                         ].map((item) => {
-                            const isActive = pathname === item.href;
+                            const isActive = item.href === '/'
+                                ? pathname === '/'
+                                : pathname === item.href || pathname.startsWith(`${item.href}/`);
                             const linkColor = useTransparentHeader
                                 ? '#FFFFFF'
                                 : isActive

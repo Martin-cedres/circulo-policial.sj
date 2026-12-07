@@ -21,8 +21,8 @@ export default function NewsImage({ src, alt, contain = false }: NewsImageProps)
             className="news-card-img-container position-relative w-100 h-100"
             style={{
                 overflow: 'hidden',
-                backgroundColor: '#f8f9fa',
-                isolation: 'isolate' // Previene sangrado de píxeles en bordes redondeados
+                backgroundColor: '#F4F6F9',
+                isolation: 'isolate', // Previene sangrado de píxeles en bordes redondeados
             }}
         >
             <Image

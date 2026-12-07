@@ -79,6 +79,16 @@ img {
   height: auto;
 }
 
+select.form-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+select.form-select::picker-icon {
+  display: none;
+}
+
 /* Clases utilitarias institucionales */
 .text-azul {
   color: var(--color-azul);
@@ -191,11 +201,12 @@ img {
 }
 
 .news-card-img-container img {
-  transition: transform 0.5s ease;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.card:hover .news-card-img-container img {
-  transform: scale(1.1);
+.card:hover .news-card-img-container img,
+.editorial-card:hover .news-card-img-container img {
+  transform: scale(1.03);
 }
 
 @keyframes skeleton-loading {
@@ -216,15 +227,50 @@ img {
   animation: skeleton-loading 1.5s infinite ease-in-out;
 }
 
-/* Tarjetas de Beneficios: Zoom suave */
+/* Tarjetas de Beneficios y Primitivas Editoriales */
+.editorial-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 0.75rem;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(0, 36, 79, 0.08);
+  border-color: #CBD5E1;
+}
+
+.editorial-card-static {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 0.75rem;
+}
+
+.editorial-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  font-weight: 700;
+  border: none;
+  text-decoration: none;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-pill-btn:hover {
+  transform: translateY(-1px);
+}
+
 .benefit-card {
   transition: transform var(--transition-normal), box-shadow var(--transition-normal) !important;
-  border-radius: 1rem !important;
+  border-radius: 0.75rem !important;
   overflow: hidden !important;
 }
 
 .benefit-card:hover {
-  transform: translateY(-8px) scale(1.02);
+  transform: translateY(-4px);
   box-shadow: var(--shadow-xl) !important;
 }
 
@@ -233,18 +279,19 @@ img {
 }
 
 .benefit-card-img-container img {
-  transition: transform var(--transition-slow) !important;
+  transition: transform var(--transition-normal) !important;
 }
 
 .benefit-card:hover .benefit-card-img-container img {
-  transform: scale(1.1);
+  transform: scale(1.03);
 }
 
 /* Estilos para Contenido Enriquecido - Limpio y Responsivo */
 .rich-content {
-  font-size: 1.15rem;
-  line-height: 1.8;
-  color: #333;
+  font-size: var(--text-body);
+  line-height: 1.75;
+  color: #2D3748;
+  max-width: 65ch;
   word-break: normal !important;
   overflow-wrap: break-word !important;
   word-wrap: break-word !important;
@@ -257,18 +304,29 @@ img {
   max-width: 100% !important;
   height: auto !important;
   display: block;
-  border-radius: var(--radius-md);
-  margin: 2.5rem auto;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 0.75rem;
+  border: 1px solid #E5E7EB;
+  margin: 2rem auto;
 }
 
 .rich-content h1,
-.rich-content h2,
-.rich-content h3 {
+.rich-content h2 {
   margin-top: 2rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.875rem;
+  font-size: var(--text-heading);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   font-weight: 700;
   color: var(--color-azul);
+  word-break: normal !important;
+}
+
+.rich-content h3 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--color-negro);
   word-break: normal !important;
 }
 
@@ -332,6 +390,13 @@ img {
   html,
   body {
     scroll-behavior: auto;
+  }
+
+  .editorial-card:hover,
+  .editorial-pill-btn:hover,
+  .benefit-card:hover,
+  .hover-elevate:hover {
+    transform: none !important;
   }
 
   *,

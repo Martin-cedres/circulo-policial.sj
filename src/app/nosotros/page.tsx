@@ -5,71 +5,53 @@ import Link from 'next/link';
 import { artiguistaColors } from '@/styles/colors';
 import { Target, Eye, Star, TrendingUp, Home, Handshake, PartyPopper, Globe } from 'lucide-react';
 import AnimatedSection from '@/components/AnimatedSection';
+import PageMasthead from '@/components/layout/PageMasthead';
 
 export const revalidate = 86400; // 24 hours
 
 export const metadata: Metadata = {
     title: 'Nuestra Historia | Círculo Policial San José, Uruguay',
-    description: 'Conoce los 82 años de compromiso institucional del Círculo Policial San José, brindando servicios y beneficios a toda la familia policial de Uruguay. Fundado el 15 de abril de 1944. Neutralidad política y defensa del policía.',
+    description:
+        'Conoce los 82 años de compromiso institucional del Círculo Policial San José, brindando servicios y beneficios a toda la familia policial de Uruguay. Fundado el 15 de abril de 1944. Neutralidad política y defensa del policía.',
 };
 
 export default function NosotrosPage() {
     return (
-        <main>
-            {/* Encabezado institucional proporcionado */}
-            <section
-                style={{
-                    background: `linear-gradient(135deg, ${artiguistaColors.azulOscuro} 0%, ${artiguistaColors.azul} 100%)`,
-                    color: artiguistaColors.blanco,
-                    padding: '3.5rem 0',
-                    textAlign: 'center',
-                }}
-            >
-                <Container>
-                    <AnimatedSection direction="none">
-                        <h1
-                            className="fw-bold mb-3"
-                            style={{
-                                fontSize: 'clamp(2.25rem, 4.5vw, 3.25rem)',
-                                letterSpacing: '-0.025em',
-                            }}
-                        >
-                            Nuestra Historia
-                        </h1>
-                        <p
-                            className="opacity-90 mx-auto mb-0 prose-limit"
-                            style={{ fontSize: 'var(--text-body)', lineHeight: '1.6' }}
-                        >
-                            82 años fortaleciendo la familia policial de San José
-                        </p>
-                    </AnimatedSection>
-                </Container>
-            </section>
+        <main style={{ backgroundColor: '#F9FAFB' }}>
+            <PageMasthead
+                title="Nuestra Historia"
+                description="82 años fortaleciendo la familia policial de San José con neutralidad y vocación de servicio."
+            />
 
             {/* Sección: Fundación 1944 */}
-            <section className="section-padding overflow-hidden" style={{ backgroundColor: '#F9FAFB' }}>
+            <section className="section-padding overflow-hidden">
                 <Container>
-                    <Row className="align-items-center g-5">
-                        <Col lg={6} className="mb-4 mb-lg-0">
-                            <AnimatedSection direction="left">
-                                <div className="p-3 bg-white shadow-sm" style={{ borderRadius: '1.5rem' }}>
-                                    <div className="position-relative" style={{ aspectRatio: '4/3', borderRadius: '1rem', overflow: 'hidden', backgroundColor: '#f8f9fa' }}>
-                                        <Image
-                                            src="/images/logo-circulo-policial.png"
-                                            alt="Escudo Oficial - Fundado 15-4-1944"
-                                            fill
-                                            style={{ objectFit: 'contain', padding: '3rem' }}
-                                            sizes="(max-width: 768px) 100vw, 50vw"
-                                        />
-                                    </div>
+                    <Row className="align-items-center g-4 g-lg-5">
+                        <Col lg={5}>
+                            <AnimatedSection direction="none">
+                                <div
+                                    className="editorial-card-static overflow-hidden"
+                                    style={{
+                                        position: 'relative',
+                                        aspectRatio: '4/3',
+                                        backgroundColor: '#FFFFFF',
+                                    }}
+                                >
+                                    <Image
+                                        src="/images/logo-circulo-policial.png"
+                                        alt="Escudo Oficial - Fundado 15-4-1944"
+                                        fill
+                                        style={{ objectFit: 'contain', padding: '2.5rem' }}
+                                        sizes="(max-width: 991px) 100vw, 42vw"
+                                    />
                                 </div>
                             </AnimatedSection>
                         </Col>
-                        <Col lg={6}>
-                            <AnimatedSection direction="right" delay={0.2}>
-                                <div className="ps-lg-4">
+                        <Col lg={7}>
+                            <AnimatedSection direction="none">
+                                <div className="ps-lg-3">
                                     <h2
-                                        className="fw-bold mb-4 text-start"
+                                        className="fw-bold mb-3 text-start"
                                         style={{
                                             color: artiguistaColors.azul,
                                             fontSize: 'var(--text-heading)',
@@ -79,14 +61,22 @@ export default function NosotrosPage() {
                                         Fundación y Trayectoria
                                     </h2>
                                     <p
-                                        className="mb-4 text-start prose-limit"
-                                        style={{ fontSize: 'var(--text-body)', lineHeight: '1.7', color: artiguistaColors.gris[800] }}
+                                        className="mb-3 text-start prose-limit"
+                                        style={{
+                                            fontSize: 'var(--text-body)',
+                                            lineHeight: 1.7,
+                                            color: artiguistaColors.gris[800],
+                                        }}
                                     >
                                         El Círculo Policial &ldquo;Gral. José Artigas&rdquo; de San José fue fundado el <strong>15 de abril de 1944</strong>, con el propósito inalterable de unir y apoyar a la familia policial en nuestro departamento.
                                     </p>
                                     <p
                                         className="mb-0 text-start prose-limit"
-                                        style={{ fontSize: 'var(--text-body)', lineHeight: '1.7', color: artiguistaColors.gris[800] }}
+                                        style={{
+                                            fontSize: 'var(--text-body)',
+                                            lineHeight: 1.7,
+                                            color: artiguistaColors.gris[800],
+                                        }}
                                     >
                                         Desde la obtención de nuestra <strong>Personería Jurídica en 1948</strong>, hemos trabajado incansablemente bajo una estricta <strong>neutralidad política, racial y religiosa</strong>, garantizando un espacio de respeto para todos.
                                     </p>
@@ -97,73 +87,101 @@ export default function NosotrosPage() {
                 </Container>
             </section>
 
-            {/* Sección: Misión y Valores */}
+            {/* Sección: Misión, Visión y Valores */}
             <section
                 className="section-padding"
-                style={{ backgroundColor: artiguistaColors.gris[50] }}
+                style={{
+                    backgroundColor: '#FFFFFF',
+                    borderTop: `1px solid ${artiguistaColors.gris[200]}`,
+                    borderBottom: `1px solid ${artiguistaColors.gris[200]}`,
+                }}
             >
                 <Container>
                     <AnimatedSection>
-                        <div className="text-center mb-5">
-                            <h2 className="heading-secondary">Misión, Visión y Valores</h2>
+                        <div className="mb-4 mb-md-5">
+                            <h2
+                                className="fw-bold mb-0"
+                                style={{
+                                    color: artiguistaColors.azul,
+                                    fontSize: 'var(--text-heading)',
+                                    letterSpacing: '-0.025em',
+                                }}
+                            >
+                                Misión, Visión y Valores
+                            </h2>
                         </div>
                     </AnimatedSection>
                     <Row className="g-4">
                         <Col md={4} className="d-flex">
-                            <AnimatedSection delay={0.1} className="w-100 h-100">
+                            <AnimatedSection delay={0.05} className="w-100 h-100">
                                 <div
-                                    className="p-4 h-100"
-                                    style={{
-                                        backgroundColor: artiguistaColors.blanco,
-                                        borderRadius: '1rem',
-                                        borderTop: `4px solid ${artiguistaColors.azul}`,
-                                        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-                                    }}
+                                    className="editorial-card-static p-4 h-100"
+                                    style={{ borderTop: `3px solid ${artiguistaColors.azul}` }}
                                 >
-                                    <h3 className="fw-bold mb-3 d-flex align-items-center gap-2" style={{ color: artiguistaColors.azul, fontSize: 'var(--text-body)' }}>
-                                        <Target size={24} /> Misión
+                                    <h3
+                                        className="fw-bold mb-3 d-flex align-items-center gap-2"
+                                        style={{ color: artiguistaColors.azul, fontSize: 'var(--text-body)' }}
+                                    >
+                                        <Target size={20} /> Misión
                                     </h3>
-                                    <p className="prose-limit" style={{ fontSize: 'var(--text-body)', lineHeight: '1.7', marginBottom: 0 }}>
+                                    <p
+                                        className="prose-limit mb-0"
+                                        style={{
+                                            fontSize: 'var(--text-body)',
+                                            lineHeight: 1.65,
+                                            color: artiguistaColors.gris[700],
+                                        }}
+                                    >
                                         Promover la solidaridad y el bienestar integral de la familia policial, brindando servicios de excelencia y manteniendo instalaciones de primer nivel para el beneficio recreativo y social de todos nuestros asociados.
                                     </p>
                                 </div>
                             </AnimatedSection>
                         </Col>
                         <Col md={4} className="d-flex">
-                            <AnimatedSection delay={0.2} className="w-100 h-100">
+                            <AnimatedSection delay={0.1} className="w-100 h-100">
                                 <div
-                                    className="p-4 h-100"
-                                    style={{
-                                        backgroundColor: artiguistaColors.blanco,
-                                        borderRadius: '1rem',
-                                        borderTop: `4px solid ${artiguistaColors.rojo}`,
-                                        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-                                    }}
+                                    className="editorial-card-static p-4 h-100"
+                                    style={{ borderTop: `3px solid ${artiguistaColors.rojo}` }}
                                 >
-                                    <h3 className="fw-bold mb-3 d-flex align-items-center gap-2" style={{ color: artiguistaColors.rojo, fontSize: 'var(--text-body)' }}>
-                                        <Eye size={24} /> Visión
+                                    <h3
+                                        className="fw-bold mb-3 d-flex align-items-center gap-2"
+                                        style={{ color: artiguistaColors.rojo, fontSize: 'var(--text-body)' }}
+                                    >
+                                        <Eye size={20} /> Visión
                                     </h3>
-                                    <p className="prose-limit" style={{ fontSize: 'var(--text-body)', lineHeight: '1.7', marginBottom: 0 }}>
+                                    <p
+                                        className="prose-limit mb-0"
+                                        style={{
+                                            fontSize: 'var(--text-body)',
+                                            lineHeight: 1.65,
+                                            color: artiguistaColors.gris[700],
+                                        }}
+                                    >
                                         Ser la institución líder y referente en San José, reconocida por su compromiso con el desarrollo personal y profesional de sus socios, impulsando una gestión moderna que fortalezca los lazos institucionales.
                                     </p>
                                 </div>
                             </AnimatedSection>
                         </Col>
                         <Col md={4} className="d-flex">
-                            <AnimatedSection delay={0.3} className="w-100 h-100">
+                            <AnimatedSection delay={0.15} className="w-100 h-100">
                                 <div
-                                    className="p-4 h-100"
-                                    style={{
-                                        backgroundColor: artiguistaColors.blanco,
-                                        borderRadius: '1rem',
-                                        borderTop: `4px solid ${artiguistaColors.dorado}`,
-                                        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-                                    }}
+                                    className="editorial-card-static p-4 h-100"
+                                    style={{ borderTop: `3px solid ${artiguistaColors.dorado}` }}
                                 >
-                                    <h3 className="fw-bold mb-3 d-flex align-items-center gap-2" style={{ color: artiguistaColors.doradoTexto, fontSize: 'var(--text-body)' }}>
-                                        <Star size={24} /> Valores
+                                    <h3
+                                        className="fw-bold mb-3 d-flex align-items-center gap-2"
+                                        style={{ color: artiguistaColors.doradoTexto, fontSize: 'var(--text-body)' }}
+                                    >
+                                        <Star size={20} /> Valores
                                     </h3>
-                                    <p className="prose-limit" style={{ fontSize: 'var(--text-body)', lineHeight: '1.7', marginBottom: 0 }}>
+                                    <p
+                                        className="prose-limit mb-0"
+                                        style={{
+                                            fontSize: 'var(--text-body)',
+                                            lineHeight: 1.65,
+                                            color: artiguistaColors.gris[700],
+                                        }}
+                                    >
                                         Sustentar nuestra labor en la neutralidad absoluta, el respeto mutuo y la transparencia. Estos pilares garantizan un ambiente de tolerancia y solidaridad constante en beneficio del crecimiento de nuestra comunidad.
                                     </p>
                                 </div>
@@ -173,23 +191,43 @@ export default function NosotrosPage() {
                 </Container>
             </section>
 
-            {/* Section Comisión Directiva */}
+            {/* Comisión Directiva */}
             <section className="section-padding">
                 <Container>
                     <AnimatedSection>
-                        <div className="text-center mb-5">
-                            <h2 className="heading-secondary" style={{ color: artiguistaColors.azul }}>Comisión Directiva Periodo 2026</h2>
+                        <div className="mb-4 mb-md-5">
+                            <h2
+                                className="fw-bold mb-0 tabular-nums"
+                                style={{
+                                    color: artiguistaColors.azul,
+                                    fontSize: 'var(--text-heading)',
+                                    letterSpacing: '-0.025em',
+                                }}
+                            >
+                                Comisión Directiva Periodo 2026
+                            </h2>
                         </div>
                     </AnimatedSection>
 
-                    <div className="mx-auto" style={{ maxWidth: '850px' }}>
+                    <div style={{ maxWidth: '880px' }}>
                         {/* Mesa Ejecutiva */}
-                        <AnimatedSection direction="up" delay={0.1}>
-                            <div className="mb-5 shadow-sm rounded-4 overflow-hidden border">
-                                <div className="p-3 text-center text-white" style={{ backgroundColor: artiguistaColors.azul }}>
-                                    <h3 className="mb-0 fw-bold" style={{ fontSize: 'var(--text-body)' }}>Mesa Ejecutiva</h3>
+                        <AnimatedSection direction="up" delay={0.05}>
+                            <div className="editorial-card-static mb-4 overflow-hidden">
+                                <div
+                                    className="px-4 py-3"
+                                    style={{
+                                        backgroundColor: artiguistaColors.superficieSutil,
+                                        borderBottom: `1px solid ${artiguistaColors.gris[200]}`,
+                                    }}
+                                >
+                                    <h3
+                                        className="mb-0 fw-bold"
+                                        style={{ color: artiguistaColors.azul, fontSize: 'var(--text-body)' }}
+                                    >
+                                        Mesa Ejecutiva
+                                    </h3>
                                 </div>
-                                <div className="bg-white">
+                                <div>
                                     {[
                                         { cargo: 'Presidente', nombre: 'Crio. Mayor (R) Darcy González' },
                                         { cargo: 'Vicepresidente', nombre: 'Crio. (R) Juan Silva' },
@@ -198,9 +236,33 @@ export default function NosotrosPage() {
                                         { cargo: 'Tesorero', nombre: 'Crio. P.A. Gabriel López' },
                                         { cargo: 'Protesorero', nombre: 'S.O.M. (R) Sergio López' },
                                     ].map((item, index) => (
-                                        <div key={item.cargo} className={`d-flex align-items-center p-3 ${index !== 5 ? 'border-bottom' : ''}`}>
-                                            <div className="text-muted fw-semibold" style={{ fontSize: 'var(--text-sm)', width: '35%' }}>{item.cargo}</div>
-                                            <div className="fw-bold" style={{ color: artiguistaColors.azul, fontSize: 'var(--text-body)', width: '65%' }}>{item.nombre}</div>
+                                        <div
+                                            key={item.cargo}
+                                            className="d-flex flex-column flex-sm-row align-items-sm-center px-4 py-3"
+                                            style={{
+                                                borderBottom: index !== 5 ? `1px solid ${artiguistaColors.gris[200]}` : 'none',
+                                            }}
+                                        >
+                                            <div
+                                                className="fw-semibold"
+                                                style={{
+                                                    color: artiguistaColors.gris[600],
+                                                    fontSize: 'var(--text-sm)',
+                                                    width: '35%',
+                                                    minWidth: '150px',
+                                                }}
+                                            >
+                                                {item.cargo}
+                                            </div>
+                                            <div
+                                                className="fw-bold"
+                                                style={{
+                                                    color: artiguistaColors.negro,
+                                                    fontSize: 'var(--text-body)',
+                                                }}
+                                            >
+                                                {item.nombre}
+                                            </div>
                                         </div>
                                     ))}
                                 </div>
@@ -208,23 +270,57 @@ export default function NosotrosPage() {
                         </AnimatedSection>
 
                         {/* Vocales */}
-                        <AnimatedSection direction="up" delay={0.2}>
-                            <div className="mb-5 shadow-sm rounded-4 overflow-hidden border">
-                                <div className="p-3 text-center text-white" style={{ backgroundColor: artiguistaColors.azul }}>
-                                    <h3 className="mb-0 fw-bold" style={{ fontSize: 'var(--text-body)' }}>Vocales</h3>
+                        <AnimatedSection direction="up" delay={0.1}>
+                            <div className="editorial-card-static mb-4 overflow-hidden">
+                                <div
+                                    className="px-4 py-3"
+                                    style={{
+                                        backgroundColor: artiguistaColors.superficieSutil,
+                                        borderBottom: `1px solid ${artiguistaColors.gris[200]}`,
+                                    }}
+                                >
+                                    <h3
+                                        className="mb-0 fw-bold"
+                                        style={{ color: artiguistaColors.azul, fontSize: 'var(--text-body)' }}
+                                    >
+                                        Vocales
+                                    </h3>
                                 </div>
-                                <div className="bg-white p-2">
-                                    <div className="row g-0">
+                                <div className="p-3 p-md-4">
+                                    <div className="row g-3">
                                         {[
-                                            'Crio. Mayor (R) Jorge Rielo', 'Sub Crio. (R) Luis Reyes', 'Of. Ppal. (R) Alejandro López',
-                                            'S.O.M. Ricardo Cardozo', 'S.O.M. (R) Atilio Berrueta', 'S.O.M. (R) Juan Jara',
-                                            'Cabo (R) Gilberto Sellanes', 'Cabo (R) Robinson Marta', 'Cabo (R) Miguel Rodríguez',
-                                            'Cabo (R) Rosmary Dutruel', 'Agte. 1ra. (R) Rubén Petre'
+                                            'Crio. Mayor (R) Jorge Rielo',
+                                            'Sub Crio. (R) Luis Reyes',
+                                            'Of. Ppal. (R) Alejandro López',
+                                            'S.O.M. Ricardo Cardozo',
+                                            'S.O.M. (R) Atilio Berrueta',
+                                            'S.O.M. (R) Juan Jara',
+                                            'Cabo (R) Gilberto Sellanes',
+                                            'Cabo (R) Robinson Marta',
+                                            'Cabo (R) Miguel Rodríguez',
+                                            'Cabo (R) Rosmary Dutruel',
+                                            'Agte. 1ra. (R) Rubén Petre',
                                         ].map((vocal) => (
-                                            <div key={vocal} className="col-12 col-sm-6 p-2 p-sm-3 border-bottom-light">
+                                            <div key={vocal} className="col-12 col-sm-6">
                                                 <div className="d-flex align-items-center gap-2">
-                                                    <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: artiguistaColors.dorado, flexShrink: 0 }}></div>
-                                                    <span className="fw-bold lh-sm" style={{ color: artiguistaColors.azul, fontSize: 'var(--text-sm)' }}>{vocal}</span>
+                                                    <div
+                                                        style={{
+                                                            width: '6px',
+                                                            height: '6px',
+                                                            borderRadius: '50%',
+                                                            backgroundColor: artiguistaColors.dorado,
+                                                            flexShrink: 0,
+                                                        }}
+                                                    />
+                                                    <span
+                                                        className="fw-semibold lh-sm"
+                                                        style={{
+                                                            color: artiguistaColors.negro,
+                                                            fontSize: 'var(--text-sm)',
+                                                        }}
+                                                    >
+                                                        {vocal}
+                                                    </span>
                                                 </div>
                                             </div>
                                         ))}
@@ -234,19 +330,41 @@ export default function NosotrosPage() {
                         </AnimatedSection>
 
                         {/* Comisión Fiscal */}
-                        <AnimatedSection direction="up" delay={0.3}>
-                            <div className="shadow-sm rounded-4 overflow-hidden border">
-                                <div className="p-3 text-center text-white" style={{ backgroundColor: artiguistaColors.azul }}>
-                                    <h3 className="mb-0 fw-bold" style={{ fontSize: 'var(--text-body)' }}>Comisión Fiscal</h3>
+                        <AnimatedSection direction="up" delay={0.15}>
+                            <div className="editorial-card-static overflow-hidden">
+                                <div
+                                    className="px-4 py-3"
+                                    style={{
+                                        backgroundColor: artiguistaColors.superficieSutil,
+                                        borderBottom: `1px solid ${artiguistaColors.gris[200]}`,
+                                    }}
+                                >
+                                    <h3
+                                        className="mb-0 fw-bold"
+                                        style={{ color: artiguistaColors.azul, fontSize: 'var(--text-body)' }}
+                                    >
+                                        Comisión Fiscal
+                                    </h3>
                                 </div>
-                                <div className="bg-white">
+                                <div>
                                     {[
                                         'Comisario P.A. (R) Raúl Castro',
                                         'S.O.M. (R) Walter Dotta',
-                                        'Cabo Mariano Brum'
+                                        'Cabo Mariano Brum',
                                     ].map((fiscal, index) => (
-                                        <div key={fiscal} className={`p-3 text-center ${index !== 2 ? 'border-bottom' : ''}`}>
-                                            <p className="mb-0 fw-bold" style={{ color: artiguistaColors.azul, fontSize: 'var(--text-body)' }}>{fiscal}</p>
+                                        <div
+                                            key={fiscal}
+                                            className="px-4 py-3"
+                                            style={{
+                                                borderBottom: index !== 2 ? `1px solid ${artiguistaColors.gris[200]}` : 'none',
+                                            }}
+                                        >
+                                            <p
+                                                className="mb-0 fw-bold"
+                                                style={{ color: artiguistaColors.negro, fontSize: 'var(--text-body)' }}
+                                            >
+                                                {fiscal}
+                                            </p>
                                         </div>
                                     ))}
                                 </div>
@@ -259,63 +377,98 @@ export default function NosotrosPage() {
             {/* Sección: Objetivos Actuales */}
             <section
                 className="section-padding"
-                style={{ backgroundColor: artiguistaColors.gris[50] }}
+                style={{
+                    backgroundColor: '#FFFFFF',
+                    borderTop: `1px solid ${artiguistaColors.gris[200]}`,
+                }}
             >
                 <Container>
                     <AnimatedSection>
-                        <div className="text-center mb-5">
-                            <h2 className="heading-secondary">Objetivos 2026</h2>
-                            <p className="text-muted mb-0" style={{ fontSize: 'var(--text-body)' }}>Renovación y crecimiento institucional</p>
+                        <div className="mb-4 mb-md-5">
+                            <h2
+                                className="fw-bold mb-2 tabular-nums"
+                                style={{
+                                    color: artiguistaColors.azul,
+                                    fontSize: 'var(--text-heading)',
+                                    letterSpacing: '-0.025em',
+                                }}
+                            >
+                                Objetivos 2026
+                            </h2>
+                            <p
+                                className="mb-0 prose-limit"
+                                style={{ color: artiguistaColors.gris[700], fontSize: 'var(--text-body)' }}
+                            >
+                                Renovación y crecimiento institucional
+                            </p>
                         </div>
                     </AnimatedSection>
+
                     <Row className="g-4">
                         {[
                             {
-                                color: '#00bcd4',
-                                icon: <Globe size={36} />,
-                                title: "Presencia Digital Oficial",
-                                desc: "Habiendo concretado el sitio web como meta de gestión, nos enfocamos en afianzar esta plataforma como el canal oficial y permanente para el acceso a beneficios, trámites y comunicación en tiempo real."
+                                color: artiguistaColors.azul,
+                                icon: <Globe size={24} />,
+                                title: 'Presencia Digital Oficial',
+                                desc: 'Habiendo concretado el sitio web como meta de gestión, nos enfocamos en afianzar esta plataforma como el canal oficial y permanente para el acceso a beneficios, trámites y comunicación en tiempo real.',
                             },
                             {
                                 color: artiguistaColors.azul,
-                                icon: <TrendingUp size={36} />,
-                                title: "Captación de Socios",
-                                desc: "Meta: potenciar el crecimiento de nuestra comunidad mediante una estrategia de comunicación y beneficios mejorados."
+                                icon: <TrendingUp size={24} />,
+                                title: 'Captación de Socios',
+                                desc: 'Potenciar el crecimiento de nuestra comunidad mediante una estrategia de comunicación clara y beneficios mejorados.',
                             },
                             {
                                 color: artiguistaColors.rojo,
-                                icon: <Home size={36} />,
-                                title: "Mejoras en Infraestructura",
-                                desc: "Acondicionamiento continuo de nuestros dos Salones de Eventos y las Cabañas Ordeig para el festejo y disfrute de la familia policial."
+                                icon: <Home size={24} />,
+                                title: 'Mejoras en Infraestructura',
+                                desc: 'Acondicionamiento continuo de nuestros dos Salones de Eventos y las Cabañas Ordeig para el festejo y disfrute de la familia policial.',
                             },
                             {
                                 color: artiguistaColors.doradoTexto,
-                                icon: <Handshake size={36} />,
-                                title: "Fortalecimiento de Convenios",
-                                desc: "Ampliar la red de servicios y beneficios a través de nuevos acuerdos comerciales y sociales."
+                                icon: <Handshake size={24} />,
+                                title: 'Fortalecimiento de Convenios',
+                                desc: 'Ampliar la red de servicios y beneficios a través de nuevos acuerdos comerciales y sociales.',
                             },
                             {
                                 color: artiguistaColors.verde,
-                                icon: <PartyPopper size={36} />,
-                                title: "Recuperación de Actividad Social",
-                                desc: "Organización de eventos, celebraciones y actividades que fortalezcan el vínculo entre asociados."
-                            }
+                                icon: <PartyPopper size={24} />,
+                                title: 'Recuperación de Actividad Social',
+                                desc: 'Organización de eventos, celebraciones y actividades que fortalezcan el vínculo entre asociados.',
+                            },
                         ].map((obj, i) => (
-                            <Col md={6} key={i}>
-                                <AnimatedSection delay={i * 0.1} direction={i % 2 === 0 ? 'right' : 'left'}>
-                                    <div className="d-flex align-items-start p-3">
+                            <Col md={6} key={obj.title}>
+                                <AnimatedSection delay={i * 0.05}>
+                                    <div
+                                        className="pt-4 d-flex align-items-start gap-3"
+                                        style={{ borderTop: `1px solid ${artiguistaColors.gris[200]}` }}
+                                    >
                                         <div
-                                            style={{
-                                                color: obj.color,
-                                                marginRight: '1rem',
-                                                flexShrink: 0,
-                                            }}
+                                            className="flex-shrink-0 mt-1"
+                                            style={{ color: obj.color }}
                                         >
                                             {obj.icon}
                                         </div>
                                         <div>
-                                            <h3 className="fw-bold mb-2" style={{ fontSize: 'var(--text-body)' }}>{obj.title}</h3>
-                                            <p className="mb-0 prose-limit" style={{ fontSize: 'var(--text-body)', lineHeight: '1.6' }}>{obj.desc}</p>
+                                            <h3
+                                                className="fw-bold mb-2"
+                                                style={{
+                                                    color: artiguistaColors.negro,
+                                                    fontSize: 'var(--text-body)',
+                                                }}
+                                            >
+                                                {obj.title}
+                                            </h3>
+                                            <p
+                                                className="mb-0 prose-limit"
+                                                style={{
+                                                    color: artiguistaColors.gris[700],
+                                                    fontSize: 'var(--text-sm)',
+                                                    lineHeight: 1.6,
+                                                }}
+                                            >
+                                                {obj.desc}
+                                            </p>
                                         </div>
                                     </div>
                                 </AnimatedSection>
@@ -329,26 +482,42 @@ export default function NosotrosPage() {
             <section
                 className="section-padding text-white text-center"
                 style={{
-                    background: `linear-gradient(135deg, ${artiguistaColors.rojo} 0%, ${artiguistaColors.rojoOscuro} 100%)`,
+                    backgroundColor: '#010B1A',
+                    borderTop: `1px solid ${artiguistaColors.gris[800]}`,
                 }}
             >
                 <Container>
                     <AnimatedSection direction="up">
-                        <h2 className="fw-bold mb-3" style={{ fontSize: 'var(--text-heading)', letterSpacing: '-0.025em' }}>
+                        <h2
+                            className="fw-bold mb-3"
+                            style={{
+                                fontSize: 'var(--text-heading)',
+                                letterSpacing: '-0.025em',
+                                color: '#FFFFFF',
+                            }}
+                        >
                             ¿Querés ser parte de nuestra historia?
                         </h2>
-                        <p className="mb-4 mx-auto prose-limit" style={{ fontSize: 'var(--text-body)', lineHeight: '1.6' }}>
-                            Sumate a nuestra comunidad y disfrutá de todos los beneficios del Círculo Policial
+                        <p
+                            className="mb-4 mx-auto prose-limit"
+                            style={{
+                                fontSize: 'var(--text-body)',
+                                lineHeight: 1.6,
+                                color: 'rgba(255, 255, 255, 0.85)',
+                            }}
+                        >
+                            Sumate a nuestra comunidad y disfrutá de todos los beneficios del Círculo Policial.
                         </p>
                         <Link
                             href="/asociarse"
-                            className="btn btn-light btn-lg fw-bold"
+                            className="editorial-pill-btn text-white"
                             style={{
-                                padding: '0.875rem 2.5rem',
+                                backgroundColor: artiguistaColors.rojo,
+                                padding: '0.85rem 2.25rem',
                                 fontSize: 'var(--text-body)',
                             }}
                         >
-                            Completar Formulario de Inscripción
+                            Hacete socio
                         </Link>
                     </AnimatedSection>
                 </Container>

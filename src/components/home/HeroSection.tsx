@@ -84,7 +84,7 @@ export default function HeroSection() {
                         position: 'absolute',
                         inset: 0,
                         background:
-                            'linear-gradient(to top, rgba(2, 18, 44, 0.90) 0%, rgba(2, 18, 44, 0.50) 50%, rgba(2, 18, 44, 0.30) 100%)',
+                            'linear-gradient(to top, rgba(2, 18, 44, 0.90) 0%, rgba(2, 18, 44, 0.48) 55%, rgba(2, 18, 44, 0.55) 100%)',
                     }}
                 />
             </div>

@@ -1,259 +1,222 @@
 import type { Metadata } from 'next';
-import { Container, Row, Col, Card, CardBody, ListGroup, ListGroupItem } from 'reactstrap';
+import { Container, Row, Col } from 'reactstrap';
 import Image from 'next/image';
+import Link from 'next/link';
+import { Check } from 'lucide-react';
 import { artiguistaColors } from '@/styles/colors';
 import AnimatedSection from '@/components/AnimatedSection';
+import PageMasthead from '@/components/layout/PageMasthead';
 
 export const metadata: Metadata = {
     title: 'Beneficios | Círculo Policial San José, Uruguay',
-    description: 'Descubre los beneficios exclusivos para socios en todo Uruguay: turismo, convenios médicos, cabañas, salones y más. El mejor Círculo Policial del país a tu servicio.',
+    description:
+        'Descubre los beneficios exclusivos para socios en todo Uruguay: turismo, convenios médicos, cabañas, salones y más. El mejor Círculo Policial del país a tu servicio.',
 };
+
+interface Servicio {
+    titulo: string;
+    descripcion: string;
+    imagen: string;
+    alt: string;
+    items: string[];
+}
+
+const servicios: Servicio[] = [
+    {
+        titulo: 'Salones de Eventos Sede Central',
+        descripcion:
+            'Dos amplios salones sociales totalmente equipados para fiestas y reuniones, con tarifas preferenciales para socios y disponibilidad para público general.',
+        imagen: '/images/salon-chico-circulo-policial-san-jose.webp',
+        alt: 'Salones de Eventos Sede Central',
+        items: [
+            'Dos salones totalmente equipados',
+            'Disponibles para fiestas y eventos',
+            'Espacios climatizados',
+            'Tarifas preferenciales para socios',
+        ],
+    },
+    {
+        titulo: 'Cabañas en Balneario Ordeig',
+        descripcion:
+            'Instalaciones recreativas ideales para el descanso familiar en un entorno natural único, con precios exclusivos para nuestros asociados durante todo el año.',
+        imagen: '/images/cabañas-ordeig-circulo-policial-san-jose.webp',
+        alt: 'Cabañas en Balneario Ordeig',
+        items: [
+            'Entorno tranquilo y natural',
+            'Precios preferenciales para socios',
+            'Instalaciones renovadas',
+            'Disponibles para público general',
+        ],
+    },
+    {
+        titulo: 'Convenio Hogar Estudiantil',
+        descripcion:
+            'Facilitamos nuestras instalaciones mediante un convenio con la Intendencia para el funcionamiento del Hogar Estudiantil, un servicio de apoyo a jóvenes estudiantes.',
+        imagen: '/images/hogar-estudiantil-san-jose-de-mayo-circulo-policial.webp',
+        alt: 'Hogar Estudiantil',
+        items: [
+            'Apoyo directo a la educación',
+            'Convenio con Intendencia',
+            'Compromiso social institucional',
+            'Infraestructura disponible',
+        ],
+    },
+    {
+        titulo: 'Canastas Navideñas Anuales',
+        descripcion:
+            'Reconocemos tu compromiso con la entrega de canastas navideñas, un presente especial de excelente calidad para compartir en familia durante las fiestas tradicionales.',
+        imagen: '/images/canastas-circulo-policial-san-jose.webp',
+        alt: 'Canastas Navideñas Anuales',
+        items: [
+            'Entrega anual garantizada',
+            'Productos de primera calidad',
+            'Reconocimiento al socio',
+            'Para todos nuestros asociados',
+        ],
+    },
+];
 
 export default function BeneficiosPage() {
     return (
-        <main>
-            {/* Hero Section */}
-            <section
-                style={{
-                    background: `linear-gradient(135deg, ${artiguistaColors.azulOscuro} 0%, ${artiguistaColors.azul} 100%)`,
-                    color: artiguistaColors.blanco,
-                    padding: '6rem 0',
-                    textAlign: 'center',
-                    position: 'relative',
-                    overflow: 'hidden'
-                }}
-            >
-                {/* Patrón sutil de fondo */}
-                <div style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    opacity: 0.1,
-                    backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)',
-                    backgroundSize: '30px 30px',
-                    pointerEvents: 'none'
-                }}></div>
+        <main style={{ backgroundColor: '#F9FAFB' }}>
+            <PageMasthead
+                title="Beneficios para Socios"
+                description="Instalaciones y servicios diseñados para el bienestar, el descanso y el acompañamiento de la familia policial."
+            />
 
-                <Container className="position-relative">
-                    <AnimatedSection direction="none">
-                        <h1 className="display-3 fw-bold mb-3" style={{ textShadow: '0 2px 10px rgba(0,0,0,0.2)' }}>
-                            Beneficios para Socios
-                        </h1>
-                        <p className="lead opacity-90 mx-auto" style={{ maxWidth: '700px', fontSize: '1.25rem' }}>
-                            Servicios e instalaciones de primer nivel, diseñados exclusivamente para el bienestar de la familia policial
-                        </p>
-                    </AnimatedSection>
-                </Container>
-            </section>
-
-            {/* Beneficios San José */}
-            <section className="section-padding overflow-hidden" style={{ backgroundColor: '#F9FAFB' }}>
+            {/* Bloques editoriales alternados */}
+            <section className="section-padding">
                 <Container>
-                    <AnimatedSection>
-                        <div className="text-center mb-5">
-                            <h2 className="display-5 fw-bold mb-2" style={{ color: artiguistaColors.azul }}>
-                                Nuestros Servicios
-                            </h2>
-                            <div className="mx-auto mb-4" style={{ width: '80px', height: '4px', backgroundColor: artiguistaColors.dorado, borderRadius: '2px' }}></div>
-                            <p className="text-muted mx-auto" style={{ fontSize: '1.2rem', maxWidth: '600px' }}>
-                                Instalaciones y beneficios pensados para tu descanso, eventos y apoyo familiar
-                            </p>
-                        </div>
-                    </AnimatedSection>
+                    <div className="d-flex flex-column gap-5">
+                        {servicios.map((servicio, idx) => {
+                            const imageRight = idx % 2 === 1;
+                            const isLast = idx === servicios.length - 1;
 
-                    <Row className="g-4 mb-5">
-                        {/* Salones de Eventos */}
-                        <Col md={6} lg={3}>
-                            <AnimatedSection delay={0.1} className="h-100">
-                                <Card className="h-100 border-0 shadow-sm benefit-card overflow-hidden" style={{ borderRadius: '1.25rem' }}>
-                                    <div className="p-3 pb-0">
-                                        <div style={{ position: 'relative', aspectRatio: '16/9', borderRadius: '0.8rem', overflow: 'hidden' }}>
-                                            <Image
-                                                src="/images/salon-chico-circulo-policial-san-jose.webp"
-                                                alt="Salones de Eventos Sede Central"
-                                                fill
-                                                style={{ objectFit: 'cover' }}
-                                                sizes="(max-width: 768px) 100vw, 33vw"
-                                            />
-                                        </div>
-                                    </div>
-                                    <CardBody className="d-flex flex-column px-4 pb-4">
-                                        <h3 className="h5 fw-bold mb-3 mt-2" style={{ color: artiguistaColors.azul, minHeight: '3rem' }}>
-                                            Salones de Eventos Sede Central
-                                        </h3>
-                                        <p className="small text-muted mb-4 flex-grow-1" style={{ lineHeight: '1.6' }}>
-                                            Dos amplios salones sociales totalmente equipados para fiestas y reuniones, con tarifas preferenciales para socios y disponibilidad para público general.
-                                        </p>
-                                        <ListGroup flush className="border-0">
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Dos salones totalmente equipados
-                                            </ListGroupItem>
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Disponibles para fiestas y eventos
-                                            </ListGroupItem>
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Espacios climatizados
-                                            </ListGroupItem>
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Tarifas preferenciales para socios
-                                            </ListGroupItem>
-                                        </ListGroup>
-                                    </CardBody>
-                                </Card>
-                            </AnimatedSection>
-                        </Col>
+                            return (
+                                <AnimatedSection key={servicio.titulo} delay={idx * 0.05}>
+                                    <div
+                                        className={isLast ? '' : 'pb-5'}
+                                        style={{
+                                            borderBottom: isLast ? 'none' : `1px solid ${artiguistaColors.gris[200]}`,
+                                        }}
+                                    >
+                                        <Row className="g-4 g-lg-5 align-items-center">
+                                            <Col lg={6} className={imageRight ? 'order-lg-2' : ''}>
+                                                <div
+                                                    className="overflow-hidden"
+                                                    style={{
+                                                        position: 'relative',
+                                                        aspectRatio: '16/10',
+                                                        borderRadius: '0.75rem',
+                                                        border: `1px solid ${artiguistaColors.gris[200]}`,
+                                                        backgroundColor: artiguistaColors.superficieSutil,
+                                                    }}
+                                                >
+                                                    <Image
+                                                        src={servicio.imagen}
+                                                        alt={servicio.alt}
+                                                        fill
+                                                        style={{ objectFit: 'cover' }}
+                                                        sizes="(max-width: 991px) 100vw, 50vw"
+                                                    />
+                                                </div>
+                                            </Col>
 
-                        {/* Cabañas Ordeig */}
-                        <Col md={6} lg={3}>
-                            <AnimatedSection delay={0.2} className="h-100">
-                                <Card className="h-100 border-0 shadow-sm benefit-card overflow-hidden" style={{ borderRadius: '1.25rem' }}>
-                                    <div className="p-3 pb-0">
-                                        <div style={{ position: 'relative', aspectRatio: '16/9', borderRadius: '0.8rem', overflow: 'hidden' }}>
-                                            <Image
-                                                src="/images/cabañas-ordeig-circulo-policial-san-jose.webp"
-                                                alt="Cabañas en Balneario Ordeig"
-                                                fill
-                                                style={{ objectFit: 'cover' }}
-                                                sizes="(max-width: 768px) 100vw, 33vw"
-                                            />
-                                        </div>
-                                    </div>
-                                    <CardBody className="d-flex flex-column px-4 pb-4">
-                                        <h3 className="h5 fw-bold mb-3 mt-2" style={{ color: artiguistaColors.azul, minHeight: '3rem' }}>
-                                            Cabañas en Balneario Ordeig
-                                        </h3>
-                                        <p className="small text-muted mb-4 flex-grow-1" style={{ lineHeight: '1.6' }}>
-                                            Instalaciones recreativas ideales para el descanso familiar en un entorno natural único, con precios exclusivos para nuestros asociados durante todo el año.
-                                        </p>
-                                        <ListGroup flush className="border-0">
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Entorno tranquilo y natural
-                                            </ListGroupItem>
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Precios preferenciales para socios
-                                            </ListGroupItem>
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Instalaciones renovadas
-                                            </ListGroupItem>
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Disponibles para público general
-                                            </ListGroupItem>
-                                        </ListGroup>
-                                    </CardBody>
-                                </Card>
-                            </AnimatedSection>
-                        </Col>
+                                            <Col lg={6} className={imageRight ? 'order-lg-1' : ''}>
+                                                <h2
+                                                    className="fw-bold mb-3"
+                                                    style={{
+                                                        color: artiguistaColors.azul,
+                                                        fontSize: 'var(--text-heading)',
+                                                        letterSpacing: '-0.025em',
+                                                        lineHeight: 1.2,
+                                                    }}
+                                                >
+                                                    {servicio.titulo}
+                                                </h2>
 
-                        {/* Hogar Estudiantil */}
-                        <Col md={6} lg={3}>
-                            <AnimatedSection delay={0.3} className="h-100">
-                                <Card className="h-100 border-0 shadow-sm benefit-card overflow-hidden" style={{ borderRadius: '1.25rem' }}>
-                                    <div className="p-3 pb-0">
-                                        <div style={{ position: 'relative', aspectRatio: '16/9', borderRadius: '0.8rem', overflow: 'hidden' }}>
-                                            <Image
-                                                src="/images/hogar-estudiantil-san-jose-de-mayo-circulo-policial.webp"
-                                                alt="Hogar Estudiantil"
-                                                fill
-                                                style={{ objectFit: 'cover' }}
-                                                sizes="(max-width: 768px) 100vw, 33vw"
-                                            />
-                                        </div>
-                                    </div>
-                                    <CardBody className="d-flex flex-column px-4 pb-4">
-                                        <h3 className="h5 fw-bold mb-3 mt-2" style={{ color: artiguistaColors.azul, minHeight: '3rem' }}>
-                                            Convenio Hogar Estudiantil
-                                        </h3>
-                                        <p className="small text-muted mb-4 flex-grow-1" style={{ lineHeight: '1.6' }}>
-                                            Facilitamos nuestras instalaciones mediante un convenio con la Intendencia para el funcionamiento del Hogar Estudiantil, un servicio de apoyo a jóvenes estudiantes.
-                                        </p>
-                                        <ListGroup flush className="border-0">
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Apoyo directo a la educación
-                                            </ListGroupItem>
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Convenio con Intendencia
-                                            </ListGroupItem>
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Compromiso social institucional
-                                            </ListGroupItem>
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Infraestructura disponible
-                                            </ListGroupItem>
-                                        </ListGroup>
-                                    </CardBody>
-                                </Card>
-                            </AnimatedSection>
-                        </Col>
+                                                <p
+                                                    className="mb-4 prose-limit"
+                                                    style={{
+                                                        color: artiguistaColors.gris[700],
+                                                        fontSize: 'var(--text-body)',
+                                                        lineHeight: 1.65,
+                                                    }}
+                                                >
+                                                    {servicio.descripcion}
+                                                </p>
 
-                        {/* Canastas Navideñas */}
-                        <Col md={6} lg={3}>
-                            <AnimatedSection delay={0.4} className="h-100">
-                                <Card className="h-100 border-0 shadow-sm benefit-card overflow-hidden" style={{ borderRadius: '1.25rem' }}>
-                                    <div className="p-3 pb-0">
-                                        <div style={{ position: 'relative', aspectRatio: '16/9', borderRadius: '0.8rem', overflow: 'hidden' }}>
-                                            <Image
-                                                src="/images/canastas-circulo-policial-san-jose.webp"
-                                                alt="Canastas Navideñas Anuales"
-                                                fill
-                                                style={{ objectFit: 'cover' }}
-                                                sizes="(max-width: 768px) 100vw, 33vw"
-                                            />
-                                        </div>
+                                                <Row className="g-2">
+                                                    {servicio.items.map((item) => (
+                                                        <Col sm={6} key={item}>
+                                                            <div
+                                                                className="d-flex align-items-start gap-2 py-1"
+                                                                style={{
+                                                                    color: artiguistaColors.negro,
+                                                                    fontSize: 'var(--text-sm)',
+                                                                }}
+                                                            >
+                                                                <Check
+                                                                    size={16}
+                                                                    className="flex-shrink-0 mt-1"
+                                                                    style={{ color: artiguistaColors.azul }}
+                                                                />
+                                                                <span>{item}</span>
+                                                            </div>
+                                                        </Col>
+                                                    ))}
+                                                </Row>
+                                            </Col>
+                                        </Row>
                                     </div>
-                                    <CardBody className="d-flex flex-column px-4 pb-4">
-                                        <h3 className="h5 fw-bold mb-3 mt-2" style={{ color: artiguistaColors.azul, minHeight: '3rem' }}>
-                                            Canastas Navideñas Anuales
-                                        </h3>
-                                        <p className="small text-muted mb-4 flex-grow-1" style={{ lineHeight: '1.6' }}>
-                                            Reconocemos tu compromiso con la entrega de canastas navideñas, un presente especial de excelente calidad para compartir en familia durante las fiestas tradicionales.
-                                        </p>
-                                        <ListGroup flush className="border-0">
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Entrega anual garantizada
-                                            </ListGroupItem>
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Productos de primera calidad
-                                            </ListGroupItem>
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Reconocimiento al socio
-                                            </ListGroupItem>
-                                            <ListGroupItem className="px-0 py-2 border-0 small d-flex align-items-center gap-2">
-                                                <div className="rounded-circle bg-primary bg-opacity-10 p-1"><span className="text-primary fw-bold" style={{ fontSize: '0.7rem' }}>✓</span></div> Para todos nuestros asociados
-                                            </ListGroupItem>
-                                        </ListGroup>
-                                    </CardBody>
-                                </Card>
-                            </AnimatedSection>
-                        </Col>
-                    </Row>
+                                </AnimatedSection>
+                            );
+                        })}
+                    </div>
                 </Container>
             </section>
 
-            {/* CTA Final */}
+            {/* Cierre limpio */}
             <section
                 className="section-padding text-white text-center"
                 style={{
-                    background: `linear-gradient(135deg, ${artiguistaColors.rojo} 0%, ${artiguistaColors.rojoOscuro} 100%)`,
+                    backgroundColor: '#010B1A',
+                    borderTop: `1px solid ${artiguistaColors.gris[800]}`,
                 }}
             >
                 <Container>
                     <AnimatedSection direction="up">
-                        <h2 className="display-6 fw-bold mb-3">Accedé a todos estos beneficios</h2>
-                        <p className="lead mb-4">
-                            Sumate hoy y comenzá a disfrutar de los servicios exclusivos para socios
-                        </p>
-                        <a
-                            href="/asociarse"
-                            className="btn btn-light btn-lg"
+                        <h2
+                            className="fw-bold mb-3"
                             style={{
-                                fontWeight: 'bold',
-                                padding: '1rem 3rem',
+                                fontSize: 'var(--text-heading)',
+                                letterSpacing: '-0.025em',
+                                color: '#FFFFFF',
                             }}
                         >
-                            Hacete Socio Ahora
-                        </a>
+                            Accedé a todos estos beneficios
+                        </h2>
+                        <p
+                            className="mb-4 mx-auto prose-limit"
+                            style={{
+                                fontSize: 'var(--text-body)',
+                                lineHeight: 1.6,
+                                color: 'rgba(255, 255, 255, 0.85)',
+                            }}
+                        >
+                            Sumate hoy y comenzá a disfrutar de los servicios exclusivos para socios.
+                        </p>
+                        <Link
+                            href="/asociarse"
+                            className="editorial-pill-btn text-white"
+                            style={{
+                                backgroundColor: artiguistaColors.rojo,
+                                padding: '0.85rem 2.25rem',
+                                fontSize: 'var(--text-body)',
+                            }}
+                        >
+                            Hacete socio
+                        </Link>
                     </AnimatedSection>
                 </Container>
             </section>

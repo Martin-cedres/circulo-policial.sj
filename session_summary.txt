@@ -1339,3 +1339,24 @@ px tsc --noEmit (exit code 0).
   - Mastheads compactos sobre fondo claro en `/noticias` y `/convenios`; catálogo y switcher Lista/Mapa en `/convenios` inmediatamente debajo del masthead con pestañas sin emojis y sin `<Badge>` kickers decorativos; prosa alineada a la izquierda con `65ch` en `/nosotros`.
 - **Verificación**: `npm run build` exitoso (85/85 páginas, código 0) e inspección visual en `http://localhost:3100` (desktop `1280x800` y móvil `390x844`) confirmando visibilidad, cero overflow horizontal y corrección de bloques `whileInView`.
 - **Deploy a GitHub y Vercel (2026-12-06)**: Commit y push del rediseño frontend (tipografía Plus Jakarta Sans + Newsreader, Header transparente/sticky, Hero full-bleed, ritmo editorial y páginas internas).
+
+
+---
+### Sesión: Extensión del Rediseño Editorial a Todas las Páginas Públicas y Tarjetas (2026-12-07)
+- **Primitivas compartidas y sistema visual (`src/styles/globals.css`, `src/components/layout/PageMasthead.tsx`, `src/components/layout/Header.tsx`, `src/components/home/HeroSection.tsx`)**:
+  - Agregadas primitivas `.editorial-card`, `.editorial-card-static` y `.editorial-pill-btn`, ajuste de `.rich-content` (`var(--text-body)`, `max-width: 65ch`), reglas `appearance: none !important` / `::picker-icon` para `<select.form-select>`, y soporte completo de `prefers-reduced-motion`.
+  - Creado `PageMasthead` para abrir todas las páginas públicas con encabezado editorial compacto y alineado a la izquierda en lugar de banners de marketing con gradientes.
+  - Corregido `Header` para mantener activo el enlace de sección en subrutas (`/noticias/[id]`) y ajustado el overlay superior en `HeroSection` para reforzar contraste sobre la fachada en `scrollY=0`.
+- **Tarjetas y modal de Convenios (`src/components/convenios/ConvenioCard.tsx`, `src/components/convenios/ConvenioModal.tsx`, `src/components/home/ConveniosSection.tsx`, `src/app/convenios/ConveniosClient.tsx`)**:
+  - Unificadas las tarjetas de convenios entre Home y `/convenios` en un único componente editorial (`aspectRatio: 16/10`, superficie sutil, categoría y beneficio en texto plano con `.tabular-nums`, sin badges ni muros de botones) y un único modal limpio.
+  - En `/convenios`: pestañas con ajuste responsivo sin recortes en móvil y sección B2B sobre `#010B1A`.
+- **Noticias y detalle (`src/app/noticias/page.tsx`, `src/app/noticias/[id]/page.tsx`, `src/app/noticias/NewsImage.tsx`, `src/app/noticias/[id]/GalleryGrid.tsx`, `src/app/noticias/[id]/ShareButton.tsx`)**:
+  - En `/noticias`: noticia destacada asimétrica + grilla de `.editorial-card` sin badges ni sombras pesadas, manteniendo `contain` en imágenes.
+  - En `/noticias/[id]`: eliminado el hero azul flotante; apertura directa con `PageMasthead` periodístico, columna centrada legible, galería con soporte de teclado (`Escape`, flechas) y botones de compartir limpios, preservando metadatos OG y JSON-LD.
+- **Beneficios, Nosotros y Galería (`src/app/beneficios/page.tsx`, `src/app/nosotros/page.tsx`, `src/app/galeria/page.tsx`)**:
+  - En `/beneficios`: 4 bloques editoriales alternados de 2 columnas con fotos `16/10` y cierre sobre `#010B1A`.
+  - En `/nosotros`: marco único del escudo sin recorte lateral en móvil, paneles limpios para Misión/Visión/Valores y Comisión Directiva 2026, y objetivos alineados a la paleta Artiguista.
+  - En `/galeria`: filtro por pestañas (`Todas`, `Sede Central`, `Balneario Ordeig`, `Convenios`), tarjetas limpias full-bleed y lightbox con navegación por teclado.
+- **Formularios y páginas legales (`src/app/asociarse/page.tsx`, `src/app/asociarse/AsociarseForm.tsx`, `src/app/contacto/page.tsx`, `src/app/contacto/ContactoForm.tsx`, `src/app/reportar-pago/page.tsx`, `src/app/privacidad/page.tsx`, `src/app/terminos/page.tsx`)**:
+  - Control segmentado sin emojis en `AsociarseForm`, layout 2 columnas en `/asociarse` y `/contacto` (con `type="email"` en correo), tarjeta BROU en `/reportar-pago` con `.tabular-nums` sin `font-monospace` ni badges, y prosa `.prose-limit` en `/privacidad` y `/terminos`.
+- **Verificación**: `npx tsc --noEmit` y `npm run build` exitosos (85/85 páginas, código 0). Inspección visual en desktop (`1280x800`) y móvil (`390x844`) confirmando 0 overflow horizontal, navegación en 1 línea y corrección de contrastes y pestañas móviles.
