@@ -15,6 +15,7 @@ function parseListaParam(value: string | null): TipoListaCanasta | null {
     if (!value || value === 'generales') return 'generales';
     if (value === 'tanda_1') return 'tanda_1';
     if (value === 'tanda_2') return 'tanda_2';
+    if (value === 'jiu_jitsu') return 'jiu_jitsu';
     return null;
 }
 
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
         const lista = parseListaParam(searchParams.get('lista'));
         if (!lista) {
             return NextResponse.json(
-                { error: 'Parámetro lista inválido. Valores válidos: generales, tanda_1, tanda_2' },
+                { error: 'Parámetro lista inválido. Valores válidos: generales, tanda_1, tanda_2, jiu_jitsu' },
                 { status: 400 }
             );
         }

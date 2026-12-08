@@ -43,6 +43,8 @@ export async function GET(request: NextRequest) {
         let totalAlumnosEdp = 0;
         let totalExternos = 0;
 
+        const esTandaEscuela = (t: string | null | undefined) => t === 'tanda_1' || t === 'tanda_2';
+
         for (const r of allRows) {
             if (r.estado === 'activo') {
                 totalActivosCount++;
@@ -56,7 +58,7 @@ export async function GET(request: NextRequest) {
                         totalDomicilio++;
                     }
                 }
-                if (r.subcategoria === 'escuela_policia' || !!r.tanda) {
+                if (r.subcategoria === 'escuela_policia' || esTandaEscuela(r.tanda)) {
                     totalAlumnosEdp++;
                 }
             } else if (r.estado === 'baja') {
@@ -82,7 +84,7 @@ export async function GET(request: NextRequest) {
             } else if (metodo === 'cobrador' || metodo === 'domicilio') {
                 rows = rows.filter(r => r.subcategoria === 'particular_domicilio' || r.subcategoria === 'cobrador');
             } else if (metodo === 'alumno' || metodo === 'alumnos_edp') {
-                rows = rows.filter(r => r.subcategoria === 'escuela_policia' || !!r.tanda);
+                rows = rows.filter(r => r.subcategoria === 'escuela_policia' || esTandaEscuela(r.tanda));
             } else if (metodo === 'sin_clasificar') {
                 rows = rows.filter(r => 
                     r.metodo_pago === 'externo' && 
@@ -91,7 +93,7 @@ export async function GET(request: NextRequest) {
                     r.subcategoria !== 'particular_domicilio' && 
                     r.subcategoria !== 'cobrador' && 
                     r.subcategoria !== 'escuela_policia' && 
-                    !r.tanda
+                    !esTandaEscuela(r.tanda)
                 );
             } else if (metodo === 'externo') {
                 rows = rows.filter(r => r.metodo_pago === 'externo');
@@ -111,7 +113,7 @@ export async function GET(request: NextRequest) {
         }
         if (tanda) {
             if (tanda === 'general' || tanda === 'sin_tanda') {
-                rows = rows.filter(r => !r.tanda || r.subcategoria === 'general');
+                rows = rows.filter(r => !r.tanda);
             } else {
                 rows = rows.filter(r => r.tanda === tanda);
             }

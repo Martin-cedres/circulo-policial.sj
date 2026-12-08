@@ -1376,3 +1376,14 @@ px tsc --noEmit (exit code 0).
   - Agregados botones directos para exportar cada PDF (`Socios Generales`, `Tanda 1`, `Tanda 2`) y descarga secuencial de los 3 PDF con un clic.
 - **Verificación**: `npx tsc --noEmit`, `npm run build` (86/86 rutas) y prueba directa de ordenamiento numérico y generación de los 3 PDF (`%PDF-`) ejecutados sin errores.
 - **Deploy a GitHub y Vercel (2026-12-08)**: Commit y push de las mejoras en listados de canastas navideñas (renglones más grandes, orden numérico por cédula y exportación de los 3 PDF).
+
+---
+### Sesión: Categoría Socios Jiu-Jitsu en Padrón y Listas de Canastas (2026-12-08)
+- **Modelo compartido y PDF/Excel (`src/lib/canastas.ts`, `src/app/api/admin/socios/canastas/pdf/route.ts`, `src/app/admin/socios/canastas/page.tsx`)**:
+  - Agregada la 4.ª categoría `'jiu_jitsu'` (**Socios Jiu-Jitsu**) en `TipoListaCanasta`, `ORDEN_LISTAS_CANASTA`, `filtrarYOrdenarListaCanasta` y `getConfigListaCanasta` (separada de Generales, Tanda 1 y Tanda 2, ordenada numéricamente por Cédula de menor a mayor).
+  - Habilitado `?lista=jiu_jitsu` en `/api/admin/socios/canastas/pdf`, nueva 4.ª pestaña automática `Socios Jiu-Jitsu` en `/api/admin/socios/canastas/excel`, y botón `PDF Jiu-Jitsu` + `Descargar los 4 PDF` y 4.ª pestaña en `/admin/socios/canastas`.
+- **Padrón de Socios y API (`src/app/admin/socios/page.tsx`, `src/app/api/admin/descuentos/socios/route.ts`)**:
+  - Agregada la opción **Socios Jiu-Jitsu** (`tanda = 'jiu_jitsu'`) en el filtro de Categorías / Tandas, en el modal de Alta/Edición (renombrado a `Categoría / Tanda`) y badge `Jiu-Jitsu` en la tabla.
+  - Aislada la detección de alumnos de Escuela Policial a `tanda_1` / `tanda_2` (`esTandaEscuela`), preservando la modalidad de cobro real de los socios de Jiu-Jitsu (Jefatura, Transferencia BROU, Cobro Domicilio, etc.) sin mezclarlos con Alumnos EDP ni con Socios Generales.
+- **Verificación**: `npx tsc --noEmit`, `npm run build` (86/86 rutas) y prueba directa de filtrado/ordenamiento y generación PDF (`%PDF-`) para `jiu_jitsu` finalizados sin errores.
+- **Deploy a GitHub y Vercel (2026-12-08)**: Commit y push de la nueva categoría Socios Jiu-Jitsu en el padrón y en las listas de canastas navideñas (4 PDFs y 4 pestañas Excel).

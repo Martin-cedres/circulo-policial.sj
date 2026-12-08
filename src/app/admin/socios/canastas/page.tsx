@@ -24,7 +24,9 @@ function CanastasSociosContent() {
 
     const listaParam = searchParams.get('lista') || 'generales';
     const [lista, setLista] = useState<TipoListaCanasta>(
-        listaParam === 'tanda_1' || listaParam === 'tanda_2' ? listaParam : 'generales'
+        listaParam === 'tanda_1' || listaParam === 'tanda_2' || listaParam === 'jiu_jitsu'
+            ? listaParam
+            : 'generales'
     );
     const [alturaRenglon, setAlturaRenglon] = useState<AlturaRenglonCanasta>('grande');
     const [socios, setSocios] = useState<SocioCanasta[]>([]);
@@ -35,7 +37,12 @@ function CanastasSociosContent() {
     const anioActual = new Date().getFullYear();
 
     useEffect(() => {
-        if (listaParam === 'generales' || listaParam === 'tanda_1' || listaParam === 'tanda_2') {
+        if (
+            listaParam === 'generales' ||
+            listaParam === 'tanda_1' ||
+            listaParam === 'tanda_2' ||
+            listaParam === 'jiu_jitsu'
+        ) {
             setLista(listaParam);
         }
     }, [listaParam]);
@@ -78,6 +85,7 @@ function CanastasSociosContent() {
             generales: sociosElegibles.filter((s) => !s.tanda).length,
             tanda_1: sociosElegibles.filter((s) => s.tanda === 'tanda_1').length,
             tanda_2: sociosElegibles.filter((s) => s.tanda === 'tanda_2').length,
+            jiu_jitsu: sociosElegibles.filter((s) => s.tanda === 'jiu_jitsu').length,
         };
     }, [sociosElegibles]);
 
@@ -136,7 +144,7 @@ function CanastasSociosContent() {
             const msg =
                 err instanceof Error
                     ? err.message
-                    : 'Error al descargar los 3 archivos PDF.';
+                    : 'Error al descargar los 4 archivos PDF.';
             setErrorPdf(msg);
         } finally {
             setExportandoPdf(false);
@@ -294,7 +302,7 @@ function CanastasSociosContent() {
                             href={`/api/admin/socios/canastas/excel?anio=${anioActual}`}
                             className="btn btn-outline-success btn-sm fw-bold"
                         >
-                            📊 Descargar Excel (3 Listas)
+                            📊 Descargar Excel (4 Listas)
                         </a>
 
                         <button
@@ -331,6 +339,12 @@ function CanastasSociosContent() {
                         >
                             📄 PDF Tanda 2 ({conteos.tanda_2})
                         </a>
+                        <a
+                            href={getPdfUrl('jiu_jitsu')}
+                            className="btn btn-danger btn-sm fw-semibold"
+                        >
+                            📄 PDF Jiu-Jitsu ({conteos.jiu_jitsu})
+                        </a>
                     </div>
 
                     <button
@@ -339,7 +353,7 @@ function CanastasSociosContent() {
                         onClick={handleDescargarTresPdf}
                         disabled={exportandoPdf || loading}
                     >
-                        {exportandoPdf ? 'Generando 3 PDFs...' : '⬇️ Descargar los 3 PDF'}
+                        {exportandoPdf ? 'Generando 4 PDFs...' : '⬇️ Descargar los 4 PDF'}
                     </button>
                 </div>
 
@@ -372,6 +386,13 @@ function CanastasSociosContent() {
                             onClick={() => handleCambiarLista('tanda_2')}
                         >
                             👮 3. Tanda 2 ({conteos.tanda_2})
+                        </button>
+                        <button
+                            type="button"
+                            className={`btn ${lista === 'jiu_jitsu' ? 'btn-primary fw-bold' : 'btn-outline-primary'}`}
+                            onClick={() => handleCambiarLista('jiu_jitsu')}
+                        >
+                            🥋 4. Socios Jiu-Jitsu ({conteos.jiu_jitsu})
                         </button>
                     </div>
 

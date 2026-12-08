@@ -25,7 +25,7 @@ interface Socio {
     localidad?: string | null;
     email?: string | null;
     subcategoria?: string | null;
-    tanda?: 'tanda_1' | 'tanda_2' | null;
+    tanda?: 'tanda_1' | 'tanda_2' | 'jiu_jitsu' | null;
     motivo_baja?: string | null;
     fecha_baja?: string | Date | null;
 }
@@ -79,7 +79,7 @@ function AdminSociosContent() {
     const [search, setSearch] = useState('');
     const [metodoFilter, setMetodoFilter] = useState(''); // 'haberes', 'externo', ''
     const [carnetFilter, setCarnetFilter] = useState(''); // 'pendiente', 'entregado', ''
-    const [tandaFilter, setTandaFilter] = useState(''); // '', 'tanda_1', 'tanda_2', 'general'
+    const [tandaFilter, setTandaFilter] = useState(''); // '', 'tanda_1', 'tanda_2', 'jiu_jitsu', 'general'
     const [soloIncompletos, setSoloIncompletos] = useState(false);
     const [alert, setAlert] = useState<{ type: 'success' | 'danger' | 'warning' | 'info', message: string } | null>(null);
 
@@ -146,8 +146,10 @@ function AdminSociosContent() {
         localidad: '',
         email: '',
         subcategoria: 'general',
-        tanda: '' as '' | 'tanda_1' | 'tanda_2'
+        tanda: '' as '' | 'tanda_1' | 'tanda_2' | 'jiu_jitsu'
     });
+
+    const esTandaEscuela = (t?: string | null) => t === 'tanda_1' || t === 'tanda_2';
 
     // Importación de archivos
     const [importFile, setImportFile] = useState<File | null>(null);
@@ -548,7 +550,7 @@ function AdminSociosContent() {
                 direccion: formSocio.direccion || null,
                 localidad: formSocio.localidad || null,
                 email: formSocio.email || null,
-                subcategoria: formSocio.tanda ? 'escuela_policia' : formSocio.subcategoria,
+                subcategoria: esTandaEscuela(formSocio.tanda) ? 'escuela_policia' : formSocio.subcategoria,
                 tanda: formSocio.tanda ? formSocio.tanda : null
             };
 
@@ -725,7 +727,7 @@ function AdminSociosContent() {
             } else if (metodoFilter === 'cobrador' || metodoFilter === 'domicilio') {
                 if (r.subcategoria !== 'particular_domicilio' && r.subcategoria !== 'cobrador') return false;
             } else if (metodoFilter === 'alumno' || metodoFilter === 'alumnos_edp') {
-                if (r.subcategoria !== 'escuela_policia' && !r.tanda) return false;
+                if (r.subcategoria !== 'escuela_policia' && !esTandaEscuela(r.tanda)) return false;
             } else if (metodoFilter === 'sin_clasificar') {
                 const isSinClasificar =
                     r.metodo_pago === 'externo' &&
@@ -734,7 +736,7 @@ function AdminSociosContent() {
                     r.subcategoria !== 'particular_domicilio' &&
                     r.subcategoria !== 'cobrador' &&
                     r.subcategoria !== 'escuela_policia' &&
-                    !r.tanda;
+                    !esTandaEscuela(r.tanda);
                 if (!isSinClasificar) return false;
             } else if (metodoFilter === 'externo') {
                 if (r.metodo_pago !== 'externo') return false;
@@ -748,7 +750,7 @@ function AdminSociosContent() {
         if (carnetFilter === 'entregado' && !r.carnet_entregado) return false;
         if (tandaFilter) {
             if (tandaFilter === 'general' || tandaFilter === 'sin_tanda') {
-                if (r.tanda && r.subcategoria !== 'general') return false;
+                if (r.tanda) return false;
             } else if (r.tanda !== tandaFilter) {
                 return false;
             }
@@ -821,7 +823,7 @@ function AdminSociosContent() {
                             size="sm" 
                             className="fw-bold text-white shadow-sm text-nowrap"
                             onClick={() => window.open('/admin/socios/canastas?lista=generales', '_blank')}
-                            title="Abrir las 3 listas de entrega de canastas navideñas ordenadas por cédula para exportar los 3 PDF (Generales, Tanda 1 y Tanda 2) y Excel"
+                            title="Abrir las 4 listas de entrega de canastas navideñas ordenadas por cédula para exportar los 4 PDF (Generales, Tanda 1, Tanda 2 y Jiu-Jitsu) y Excel"
                         >
                             🎁 Listas Canastas A4
                         </Button>
@@ -931,6 +933,7 @@ function AdminSociosContent() {
                                         <option value="">Todas las Categorías / Tandas</option>
                                         <option value="tanda_1">Escuela Policial - Tanda 1</option>
                                         <option value="tanda_2">Escuela Policial - Tanda 2</option>
+                                        <option value="jiu_jitsu">🥋 Socios Jiu-Jitsu</option>
                                         <option value="general">Socios Generales</option>
                                     </Input>
                                 </Col>
@@ -1026,16 +1029,16 @@ function AdminSociosContent() {
                                         size="sm"
                                         className="fw-bold text-white shadow-sm"
                                         onClick={() => window.open('/admin/socios/canastas?lista=generales', '_blank')}
-                                        title="3 listas (Generales, Tanda 1, Tanda 2) ordenadas por cédula de menor a mayor, con exportación de los 3 PDF y Excel"
+                                        title="4 listas (Generales, Tanda 1, Tanda 2 y Jiu-Jitsu) ordenadas por cédula de menor a mayor, con exportación de los 4 PDF y Excel"
                                     >
                                         🎁 Canastas A4 Apaisado
                                     </Button>
                                     <a
                                         href={`/api/admin/socios/canastas/excel?anio=${new Date().getFullYear()}`}
                                         className="btn btn-outline-success btn-sm fw-bold"
-                                        title="Descargar Excel con 3 pestañas (Generales, Tanda 1 y Tanda 2) configuradas en A4 apaisado"
+                                        title="Descargar Excel con 4 pestañas (Generales, Tanda 1, Tanda 2 y Jiu-Jitsu) configuradas en A4 apaisado"
                                     >
-                                        📊 Excel Canastas (3 Listas)
+                                        📊 Excel Canastas (4 Listas)
                                     </a>
                                     <Button 
                                         color="info" 
@@ -1146,6 +1149,23 @@ function AdminSociosContent() {
                                                                         Escuela T2
                                                                     </Badge>
                                                                 )}
+                                                                {socio.tanda === 'jiu_jitsu' && (
+                                                                    <Badge 
+                                                                        pill 
+                                                                        className="flex-shrink-0"
+                                                                        style={{ 
+                                                                            backgroundColor: '#DCFCE7', 
+                                                                            color: '#166534', 
+                                                                            border: '1px solid #BBF7D0',
+                                                                            fontWeight: 600,
+                                                                            fontSize: '0.72rem',
+                                                                            padding: '0.25rem 0.5rem',
+                                                                            whiteSpace: 'nowrap'
+                                                                        }}
+                                                                    >
+                                                                        Jiu-Jitsu
+                                                                    </Badge>
+                                                                )}
                                                             </div>
                                                             {(socio.telefono || socio.direccion) && (
                                                                 <div className="text-muted text-truncate mt-1" style={{ fontSize: '0.78rem', maxWidth: '360px' }} title={`${socio.telefono ? socio.telefono : ''} ${socio.direccion ? ' - ' + socio.direccion : ''}`}>
@@ -1167,7 +1187,7 @@ function AdminSociosContent() {
                                                                 <Badge color="warning" pill className="text-dark" style={{ padding: '0.35rem 0.7rem', backgroundColor: '#FFF3CD', border: '1px solid #FFEBA8' }}>
                                                                     🛵 Cobro Domicilio ($140)
                                                                 </Badge>
-                                                            ) : socio.subcategoria === 'escuela_policia' || socio.tanda ? (
+                                                            ) : socio.subcategoria === 'escuela_policia' || esTandaEscuela(socio.tanda) ? (
                                                                 <Badge 
                                                                     pill 
                                                                     style={{ 
@@ -1908,17 +1928,17 @@ function AdminSociosContent() {
                             </Col>
                             <Col md={4}>
                                 <FormGroup>
-                                    <Label for="tanda">Tanda Escuela Policial</Label>
+                                    <Label for="tanda">Categoría / Tanda</Label>
                                     <Input 
                                         id="tanda" 
                                         type="select"
                                         value={formSocio.tanda}
                                         onChange={(e) => {
-                                            const nuevaTanda = e.target.value as '' | 'tanda_1' | 'tanda_2';
+                                            const nuevaTanda = e.target.value as '' | 'tanda_1' | 'tanda_2' | 'jiu_jitsu';
                                             setFormSocio(prev => ({
                                                 ...prev,
                                                 tanda: nuevaTanda,
-                                                subcategoria: nuevaTanda
+                                                subcategoria: esTandaEscuela(nuevaTanda)
                                                     ? 'escuela_policia'
                                                     : (prev.subcategoria === 'escuela_policia'
                                                         ? (prev.metodo_pago === 'haberes' ? 'policia_activo' : 'general')
@@ -1929,6 +1949,7 @@ function AdminSociosContent() {
                                         <option value="">Sin Tanda (Socio General)</option>
                                         <option value="tanda_1">Escuela Policial - Tanda 1</option>
                                         <option value="tanda_2">Escuela Policial - Tanda 2</option>
+                                        <option value="jiu_jitsu">Socios Jiu-Jitsu</option>
                                     </Input>
                                 </FormGroup>
                             </Col>
@@ -1996,7 +2017,7 @@ function AdminSociosContent() {
                                         value={
                                             formSocio.subcategoria === 'particular_transferencia' || formSocio.subcategoria === 'transferencia' ? 'particular_transferencia' :
                                             formSocio.subcategoria === 'particular_domicilio' || formSocio.subcategoria === 'cobrador' ? 'particular_domicilio' :
-                                            formSocio.subcategoria === 'escuela_policia' || formSocio.tanda ? 'escuela_policia' :
+                                            formSocio.subcategoria === 'escuela_policia' || esTandaEscuela(formSocio.tanda) ? 'escuela_policia' :
                                             formSocio.metodo_pago === 'externo' ? 'particular_transferencia' : 'haberes'
                                         }
                                         onChange={(e) => {
@@ -2029,7 +2050,7 @@ function AdminSociosContent() {
                                         {formSocio.metodo_pago === 'haberes' && (
                                             <span className="text-secondary">✓ Se descuenta mensualmente de los haberes a través del código oficial 514 de Jefatura.</span>
                                         )}
-                                        {(formSocio.subcategoria === 'escuela_policia' || formSocio.tanda) && (
+                                        {(formSocio.subcategoria === 'escuela_policia' || esTandaEscuela(formSocio.tanda)) && (
                                             <span className="text-info fw-semibold">✓ Alumnos EDP: se les cobra presencialmente en la Escuela de Policía a través del cobrador hasta tanto pasen a retención por Jefatura.</span>
                                         )}
                                     </div>

@@ -1,12 +1,13 @@
 import { compararPorCedulaAsc } from '@/lib/cedula';
 
-export type TipoListaCanasta = 'generales' | 'tanda_1' | 'tanda_2';
+export type TipoListaCanasta = 'generales' | 'tanda_1' | 'tanda_2' | 'jiu_jitsu';
 export type AlturaRenglonCanasta = 'grande' | 'extra';
 
 export const ORDEN_LISTAS_CANASTA: readonly TipoListaCanasta[] = [
     'generales',
     'tanda_1',
     'tanda_2',
+    'jiu_jitsu',
 ] as const;
 
 export interface SocioCanasta {
@@ -21,7 +22,7 @@ export interface SocioCanasta {
     localidad?: string | null;
     email?: string | null;
     subcategoria?: string | null;
-    tanda?: 'tanda_1' | 'tanda_2' | string | null;
+    tanda?: 'tanda_1' | 'tanda_2' | 'jiu_jitsu' | string | null;
     motivo_baja?: string | null;
     fecha_baja?: string | Date | null;
 }
@@ -76,6 +77,7 @@ export function filtrarYOrdenarListaCanasta<T extends SocioCanasta>(
     const filtrados = sociosElegibles.filter((s) => {
         if (lista === 'tanda_1') return s.tanda === 'tanda_1';
         if (lista === 'tanda_2') return s.tanda === 'tanda_2';
+        if (lista === 'jiu_jitsu') return s.tanda === 'jiu_jitsu';
         return !s.tanda;
     });
     return [...filtrados].sort(compararPorCedulaAsc);
@@ -106,6 +108,15 @@ export function getConfigListaCanasta(
                 nombreCorto: 'Tanda 2',
                 sheetName: 'Tanda 2',
                 filenameSlug: 'Tanda_2',
+            };
+        case 'jiu_jitsu':
+            return {
+                titulo: `ENTREGA DE CANASTAS NAVIDEÑAS ${anio} — SOCIOS JIU-JITSU`,
+                subtitulo:
+                    'Planilla de entrega de canastas navideñas y actualización presencial de datos · Socios Jiu-Jitsu',
+                nombreCorto: 'Socios Jiu-Jitsu',
+                sheetName: 'Socios Jiu-Jitsu',
+                filenameSlug: 'Socios_Jiu_Jitsu',
             };
         case 'generales':
         default:
