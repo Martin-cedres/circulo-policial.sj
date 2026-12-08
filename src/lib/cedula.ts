@@ -96,3 +96,31 @@ export function compararPorPrimerApellido(nombreA: string, nombreB: string): num
         { sensitivity: 'base' }
     );
 }
+
+/**
+ * Extrae el valor numérico entero de una cédula de identidad (solo dígitos).
+ * Si está vacía o no es válida, retorna Number.MAX_SAFE_INTEGER para enviarla al final.
+ */
+export function parseCedulaNumerica(cedula: string): number {
+    const clean = String(cedula || '').replace(/\D/g, '');
+    if (!clean) return Number.MAX_SAFE_INTEGER;
+    const num = parseInt(clean, 10);
+    return Number.isNaN(num) ? Number.MAX_SAFE_INTEGER : num;
+}
+
+/**
+ * Comparador numérico ascendente por número de cédula de identidad (menor a mayor),
+ * desempatando por dígito verificador.
+ */
+export function compararPorCedulaAsc(
+    a: { cedula: string; digito_verificador?: string | null },
+    b: { cedula: string; digito_verificador?: string | null }
+): number {
+    const diff = parseCedulaNumerica(a.cedula) - parseCedulaNumerica(b.cedula);
+    if (diff !== 0) return diff;
+    return String(a.digito_verificador || '').localeCompare(
+        String(b.digito_verificador || ''),
+        'es',
+        { numeric: true }
+    );
+}

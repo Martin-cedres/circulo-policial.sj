@@ -1360,3 +1360,19 @@ px tsc --noEmit (exit code 0).
 - **Formularios y páginas legales (`src/app/asociarse/page.tsx`, `src/app/asociarse/AsociarseForm.tsx`, `src/app/contacto/page.tsx`, `src/app/contacto/ContactoForm.tsx`, `src/app/reportar-pago/page.tsx`, `src/app/privacidad/page.tsx`, `src/app/terminos/page.tsx`)**:
   - Control segmentado sin emojis en `AsociarseForm`, layout 2 columnas en `/asociarse` y `/contacto` (con `type="email"` en correo), tarjeta BROU en `/reportar-pago` con `.tabular-nums` sin `font-monospace` ni badges, y prosa `.prose-limit` en `/privacidad` y `/terminos`.
 - **Verificación**: `npx tsc --noEmit` y `npm run build` exitosos (85/85 páginas, código 0). Inspección visual en desktop (`1280x800`) y móvil (`390x844`) confirmando 0 overflow horizontal, navegación en 1 línea y corrección de contrastes y pestañas móviles.
+
+---
+### Sesión: Mejora de Listados de Entrega de Canastas Navideñas (2026-12-08)
+- **Dependencias y configuración (`package.json`, `next.config.ts`)**: Instalados `jspdf` y `jspdf-autotable` y agregados a `serverExternalPackages` en `next.config.ts`.
+- **Ordenamiento por Cédula y lógica compartida (`src/lib/cedula.ts`, `src/lib/canastas.ts`)**:
+  - Agregados `parseCedulaNumerica` y `compararPorCedulaAsc` para ordenar numéricamente de menor a mayor por Cédula de Identidad.
+  - Creado `src/lib/canastas.ts` con tipos compartidos, `filtrarSociosElegiblesCanasta`, `filtrarYOrdenarListaCanasta`, `getConfigListaCanasta` y `ORDEN_LISTAS_CANASTA`.
+- **Exportación directa de los 3 PDF (`src/lib/canastasPdf.ts`, `src/app/api/admin/socios/canastas/pdf/route.ts`)**:
+  - Implementado generador server-side A4 apaisado con `jsPDF` + `jspdf-autotable`, renglones amplios (`22 mm` en Renglón Grande y `27 mm` en Extra Grande), líneas punteadas para actualización manuscrita y firma, resaltado de datos faltantes y encabezado/pie institucional.
+  - Creado endpoint `GET /api/admin/socios/canastas/pdf?lista=generales|tanda_1|tanda_2&anio=...&altura=...`.
+- **Actualización de planilla web, Excel y accesos (`src/app/admin/socios/canastas/page.tsx`, `src/app/api/admin/socios/canastas/excel/route.ts`, `src/app/admin/socios/page.tsx`)**:
+  - Renglones agrandados en web/impresión (`78px` Grande / `98px` Extra Grande) y en Excel (`row.height = 64`).
+  - Columnas unificadas comenzando por `#` y `Cédula`, ordenadas de menor a mayor por Cédula.
+  - Agregados botones directos para exportar cada PDF (`Socios Generales`, `Tanda 1`, `Tanda 2`) y descarga secuencial de los 3 PDF con un clic.
+- **Verificación**: `npx tsc --noEmit`, `npm run build` (86/86 rutas) y prueba directa de ordenamiento numérico y generación de los 3 PDF (`%PDF-`) ejecutados sin errores.
+- **Deploy a GitHub y Vercel (2026-12-08)**: Commit y push de las mejoras en listados de canastas navideñas (renglones más grandes, orden numérico por cédula y exportación de los 3 PDF).

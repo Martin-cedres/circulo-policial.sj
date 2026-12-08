@@ -5,48 +5,32 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-    compararPorPrimerApellido,
     formatearCedulaUY,
     formatearNombreApellidoPrimero,
 } from '@/lib/cedula';
-
-interface Socio {
-    id: number;
-    cedula: string;
-    digito_verificador: string;
-    nombre: string;
-    metodo_pago: 'haberes' | 'externo';
-    estado: 'activo' | 'baja';
-    telefono?: string | null;
-    direccion?: string | null;
-    localidad?: string | null;
-    email?: string | null;
-    subcategoria?: string | null;
-    tanda?: 'tanda_1' | 'tanda_2' | null;
-    motivo_baja?: string | null;
-    fecha_baja?: string | Date | null;
-}
-
-type TipoLista = 'generales' | 'tanda_1' | 'tanda_2';
-
-function esBajaDelAnio(fechaBaja: string | Date | null | undefined, anio: number): boolean {
-    if (!fechaBaja) return true; // Bajas iniciales sin fecha explícita cargadas en el año en curso
-    const d = new Date(fechaBaja);
-    if (isNaN(d.getTime())) return true;
-    return d.getFullYear() === anio;
-}
+import {
+    AlturaRenglonCanasta,
+    filtrarSociosElegiblesCanasta,
+    filtrarYOrdenarListaCanasta,
+    getConfigListaCanasta,
+    ORDEN_LISTAS_CANASTA,
+    SocioCanasta,
+    TipoListaCanasta,
+} from '@/lib/canastas';
 
 function CanastasSociosContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
 
     const listaParam = searchParams.get('lista') || 'generales';
-    const [lista, setLista] = useState<TipoLista>(
+    const [lista, setLista] = useState<TipoListaCanasta>(
         listaParam === 'tanda_1' || listaParam === 'tanda_2' ? listaParam : 'generales'
     );
-    const [alturaRenglon, setAlturaRenglon] = useState<'normal' | 'extra'>('normal');
-    const [socios, setSocios] = useState<Socio[]>([]);
+    const [alturaRenglon, setAlturaRenglon] = useState<AlturaRenglonCanasta>('grande');
+    const [socios, setSocios] = useState<SocioCanasta[]>([]);
     const [loading, setLoading] = useState(true);
+    const [exportandoPdf, setExportandoPdf] = useState(false);
+    const [errorPdf, setErrorPdf] = useState<string | null>(null);
     const [fechaEmision, setFechaEmision] = useState('');
     const anioActual = new Date().getFullYear();
 
@@ -84,15 +68,10 @@ function CanastasSociosContent() {
     }, []);
 
     // Socios elegibles: todos los activos + bajas del año en curso (excluyendo duplicados)
-    const sociosElegibles = useMemo(() => {
-        return socios.filter(
-            (s) =>
-                s.estado === 'activo' ||
-                (s.estado === 'baja' &&
-                    esBajaDelAnio(s.fecha_baja, anioActual) &&
-                    !(s.motivo_baja || '').toLowerCase().includes('duplicado'))
-        );
-    }, [socios, anioActual]);
+    const sociosElegibles = useMemo(
+        () => filtrarSociosElegiblesCanasta(socios, anioActual),
+        [socios, anioActual]
+    );
 
     const conteos = useMemo(() => {
         return {
@@ -102,14 +81,10 @@ function CanastasSociosContent() {
         };
     }, [sociosElegibles]);
 
-    const sociosListaActual = useMemo(() => {
-        const filtrados = sociosElegibles.filter((s) => {
-            if (lista === 'tanda_1') return s.tanda === 'tanda_1';
-            if (lista === 'tanda_2') return s.tanda === 'tanda_2';
-            return !s.tanda;
-        });
-        return [...filtrados].sort((a, b) => compararPorPrimerApellido(a.nombre, b.nombre));
-    }, [sociosElegibles, lista]);
+    const sociosListaActual = useMemo(
+        () => filtrarYOrdenarListaCanasta(sociosElegibles, lista),
+        [sociosElegibles, lista]
+    );
 
     const totalBajasEnLista = useMemo(
         () => sociosListaActual.filter((s) => s.estado === 'baja').length,
@@ -124,34 +99,52 @@ function CanastasSociosContent() {
         [sociosListaActual]
     );
 
-    const handleCambiarLista = (nuevaLista: TipoLista) => {
+    const handleCambiarLista = (nuevaLista: TipoListaCanasta) => {
         setLista(nuevaLista);
         router.replace(`/admin/socios/canastas?lista=${nuevaLista}`);
     };
 
-    const getHeaderConfig = () => {
-        switch (lista) {
-            case 'tanda_1':
-                return {
-                    titulo: `ENTREGA DE CANASTAS ${anioActual} — ESCUELA POLICIAL (TANDA 1)`,
-                    subtitulo: 'Planilla de entrega de canastas y actualización presencial de datos · Tanda 1',
-                };
-            case 'tanda_2':
-                return {
-                    titulo: `ENTREGA DE CANASTAS ${anioActual} — ESCUELA POLICIAL (TANDA 2)`,
-                    subtitulo: 'Planilla de entrega de canastas y actualización presencial de datos · Tanda 2',
-                };
-            case 'generales':
-            default:
-                return {
-                    titulo: `ENTREGA DE CANASTAS ${anioActual} — SOCIOS GENERALES`,
-                    subtitulo: 'Descuento por Jefatura, Transferencia BROU, Cobrador a Domicilio y Particulares (incluye bajas del año)',
-                };
+    const getPdfUrl = (tipo: TipoListaCanasta) =>
+        `/api/admin/socios/canastas/pdf?lista=${tipo}&anio=${anioActual}&altura=${alturaRenglon}`;
+
+    const handleDescargarTresPdf = async () => {
+        setExportandoPdf(true);
+        setErrorPdf(null);
+        try {
+            for (let i = 0; i < ORDEN_LISTAS_CANASTA.length; i++) {
+                const tipo = ORDEN_LISTAS_CANASTA[i];
+                const configLista = getConfigListaCanasta(tipo, anioActual);
+                const res = await fetch(getPdfUrl(tipo), { cache: 'no-store' });
+                if (!res.ok) {
+                    throw new Error(`No se pudo generar el PDF de ${configLista.nombreCorto}.`);
+                }
+                const blob = await res.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.download = `Canastas_Navidenas_${anioActual}_${configLista.filenameSlug}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+
+                if (i < ORDEN_LISTAS_CANASTA.length - 1) {
+                    await new Promise((resolve) => setTimeout(resolve, 350));
+                }
+            }
+        } catch (err: unknown) {
+            const msg =
+                err instanceof Error
+                    ? err.message
+                    : 'Error al descargar los 3 archivos PDF.';
+            setErrorPdf(msg);
+        } finally {
+            setExportandoPdf(false);
         }
     };
 
-    const config = getHeaderConfig();
-    const rowMinHeight = alturaRenglon === 'extra' ? '74px' : '58px';
+    const config = getConfigListaCanasta(lista, anioActual);
+    const rowMinHeight = alturaRenglon === 'extra' ? '98px' : '78px';
 
     return (
         <div
@@ -215,9 +208,9 @@ function CanastasSociosContent() {
 
                 .tabla-canastas td {
                     border: 1px solid #475569;
-                    padding: 5px 7px;
+                    padding: 7px 8px;
                     vertical-align: top;
-                    font-size: 0.8rem;
+                    font-size: 0.84rem;
                     word-wrap: break-word;
                     overflow-wrap: break-word;
                 }
@@ -236,11 +229,11 @@ function CanastasSociosContent() {
                 .dato-actual {
                     font-weight: 600;
                     color: #0f172a;
-                    line-height: 1.2;
+                    line-height: 1.25;
                 }
 
                 .dato-faltante-hint {
-                    font-size: 0.68rem;
+                    font-size: 0.72rem;
                     color: #b45309;
                     font-style: italic;
                 }
@@ -248,13 +241,13 @@ function CanastasSociosContent() {
                 .linea-escritura {
                     border-bottom: 1px dotted #94a3b8;
                     margin-top: auto;
-                    padding-top: 14px;
+                    padding-top: 22px;
                     width: 100%;
                 }
 
                 .badge-baja-anio {
                     display: inline-block;
-                    margin-top: 2px;
+                    margin-top: 3px;
                     padding: 1px 6px;
                     border-radius: 4px;
                     font-size: 0.65rem;
@@ -273,7 +266,7 @@ function CanastasSociosContent() {
                             ← Volver a Socios
                         </Link>
                         <span className="fw-bold text-dark">
-                            🎁 Listas de Canastas {anioActual} (A4 Apaisado)
+                            🎁 Listas de Canastas Navideñas {anioActual} (A4 Apaisado)
                         </span>
                     </div>
 
@@ -281,9 +274,9 @@ function CanastasSociosContent() {
                         <div className="btn-group btn-group-sm" role="group" aria-label="Altura de renglón">
                             <button
                                 type="button"
-                                className={`btn ${alturaRenglon === 'normal' ? 'btn-dark' : 'btn-outline-dark'}`}
-                                onClick={() => setAlturaRenglon('normal')}
-                                title="Renglón grande (~1.5 cm)"
+                                className={`btn ${alturaRenglon === 'grande' ? 'btn-dark' : 'btn-outline-dark'}`}
+                                onClick={() => setAlturaRenglon('grande')}
+                                title="Renglón grande (~2.1 cm)"
                             >
                                 Renglón Grande
                             </button>
@@ -291,7 +284,7 @@ function CanastasSociosContent() {
                                 type="button"
                                 className={`btn ${alturaRenglon === 'extra' ? 'btn-dark' : 'btn-outline-dark'}`}
                                 onClick={() => setAlturaRenglon('extra')}
-                                title="Renglón extra grande (~2 cm)"
+                                title="Renglón extra grande (~2.6 cm)"
                             >
                                 Extra Grande
                             </button>
@@ -306,16 +299,58 @@ function CanastasSociosContent() {
 
                         <button
                             type="button"
-                            className="btn btn-success btn-sm fw-bold"
+                            className="btn btn-outline-secondary btn-sm fw-bold"
                             onClick={() => window.print()}
                         >
-                            🖨️ Imprimir / Guardar PDF
+                            🖨️ Imprimir vista actual
                         </button>
                     </div>
                 </div>
 
+                {/* Exportación directa de los 3 PDF */}
+                <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 py-2 border-top">
+                    <div className="d-flex flex-wrap align-items-center gap-2">
+                        <span className="small fw-bold text-uppercase text-muted">
+                            Exportar PDF por lista:
+                        </span>
+                        <a
+                            href={getPdfUrl('generales')}
+                            className="btn btn-danger btn-sm fw-semibold"
+                        >
+                            📄 PDF Socios Generales ({conteos.generales})
+                        </a>
+                        <a
+                            href={getPdfUrl('tanda_1')}
+                            className="btn btn-danger btn-sm fw-semibold"
+                        >
+                            📄 PDF Tanda 1 ({conteos.tanda_1})
+                        </a>
+                        <a
+                            href={getPdfUrl('tanda_2')}
+                            className="btn btn-danger btn-sm fw-semibold"
+                        >
+                            📄 PDF Tanda 2 ({conteos.tanda_2})
+                        </a>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="btn btn-dark btn-sm fw-bold"
+                        onClick={handleDescargarTresPdf}
+                        disabled={exportandoPdf || loading}
+                    >
+                        {exportandoPdf ? 'Generando 3 PDFs...' : '⬇️ Descargar los 3 PDF'}
+                    </button>
+                </div>
+
+                {errorPdf && (
+                    <div className="alert alert-danger py-2 px-3 mt-2 mb-0 small">
+                        {errorPdf}
+                    </div>
+                )}
+
                 {/* Selector de las 3 listas */}
-                <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+                <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 mt-2 border-top">
                     <div className="btn-group btn-group-sm" role="group">
                         <button
                             type="button"
@@ -341,7 +376,7 @@ function CanastasSociosContent() {
                     </div>
 
                     <small className="text-muted">
-                        Orden alfabético por apellido · Incluye bajas {anioActual} · Celdas sombreadas = dato faltante
+                        Ordenado por Cédula de Identidad (menor a mayor) · Incluye bajas {anioActual} · Celdas sombreadas = dato faltante
                     </small>
                 </div>
             </div>
@@ -366,7 +401,7 @@ function CanastasSociosContent() {
                             {config.titulo}
                         </h2>
                         <div className="text-muted" style={{ fontSize: '0.75rem' }}>
-                            {config.subtitulo}
+                            {config.subtitulo} · Ordenado por Cédula de Identidad (menor a mayor)
                         </div>
                     </div>
                 </div>
@@ -402,8 +437,8 @@ function CanastasSociosContent() {
                     <thead>
                         <tr>
                             <th className="text-center" style={{ width: '3.5%' }}>#</th>
-                            <th style={{ width: '19.5%' }}>Nombre y Apellido</th>
                             <th className="text-center" style={{ width: '11%' }}>Cédula</th>
+                            <th style={{ width: '19.5%' }}>Nombre y Apellido</th>
                             <th style={{ width: '13%' }}>Teléfono / Celular</th>
                             <th style={{ width: '18.5%' }}>Correo Electrónico</th>
                             <th style={{ width: '20.5%' }}>Dirección y Localidad</th>
@@ -426,8 +461,16 @@ function CanastasSociosContent() {
                                     >
                                         {index + 1}
                                     </td>
+                                    <td className="text-center" style={{ height: rowMinHeight }}>
+                                        <div className="celda-contenido" style={{ minHeight: rowMinHeight }}>
+                                            <div className="dato-actual" style={{ whiteSpace: 'nowrap' }}>
+                                                {formatearCedulaUY(socio.cedula, socio.digito_verificador)}
+                                            </div>
+                                            <div className="linea-escritura" />
+                                        </div>
+                                    </td>
                                     <td style={{ height: rowMinHeight }}>
-                                        <div className="celda-contenido">
+                                        <div className="celda-contenido" style={{ minHeight: rowMinHeight }}>
                                             <div>
                                                 <div className="dato-actual text-uppercase">
                                                     {formatearNombreApellidoPrimero(socio.nombre)}
@@ -439,19 +482,11 @@ function CanastasSociosContent() {
                                             <div className="linea-escritura" />
                                         </div>
                                     </td>
-                                    <td className="text-center" style={{ height: rowMinHeight }}>
-                                        <div className="celda-contenido">
-                                            <div className="dato-actual" style={{ whiteSpace: 'nowrap' }}>
-                                                {formatearCedulaUY(socio.cedula, socio.digito_verificador)}
-                                            </div>
-                                            <div className="linea-escritura" />
-                                        </div>
-                                    </td>
                                     <td
                                         className={!tel ? 'celda-faltante' : ''}
                                         style={{ height: rowMinHeight }}
                                     >
-                                        <div className="celda-contenido">
+                                        <div className="celda-contenido" style={{ minHeight: rowMinHeight }}>
                                             {tel ? (
                                                 <div className="dato-actual">{tel}</div>
                                             ) : (
@@ -464,9 +499,9 @@ function CanastasSociosContent() {
                                         className={!mail ? 'celda-faltante' : ''}
                                         style={{ height: rowMinHeight }}
                                     >
-                                        <div className="celda-contenido">
+                                        <div className="celda-contenido" style={{ minHeight: rowMinHeight }}>
                                             {mail ? (
-                                                <div className="dato-actual" style={{ fontSize: '0.75rem' }}>
+                                                <div className="dato-actual" style={{ fontSize: '0.78rem' }}>
                                                     {mail}
                                                 </div>
                                             ) : (
@@ -479,9 +514,9 @@ function CanastasSociosContent() {
                                         className={!dir ? 'celda-faltante' : ''}
                                         style={{ height: rowMinHeight }}
                                     >
-                                        <div className="celda-contenido">
+                                        <div className="celda-contenido" style={{ minHeight: rowMinHeight }}>
                                             {dir ? (
-                                                <div className="dato-actual" style={{ fontSize: '0.76rem' }}>
+                                                <div className="dato-actual" style={{ fontSize: '0.79rem' }}>
                                                     {dir}
                                                 </div>
                                             ) : (
@@ -491,7 +526,7 @@ function CanastasSociosContent() {
                                         </div>
                                     </td>
                                     <td style={{ height: rowMinHeight }}>
-                                        <div className="celda-contenido">
+                                        <div className="celda-contenido" style={{ minHeight: rowMinHeight }}>
                                             <div className="linea-escritura" />
                                         </div>
                                     </td>

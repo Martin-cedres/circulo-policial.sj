@@ -2,35 +2,25 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSql } from '@/lib/db';
 import ExcelJS from 'exceljs';
 import {
-    compararPorPrimerApellido,
     formatearCedulaUY,
     formatearNombreApellidoPrimero,
 } from '@/lib/cedula';
+import {
+    filtrarYOrdenarListaCanasta,
+    getConfigListaCanasta,
+    ORDEN_LISTAS_CANASTA,
+    SocioCanasta,
+    TipoListaCanasta,
+} from '@/lib/canastas';
 
 export const runtime = 'nodejs';
-
-interface SocioCanastaRow {
-    id: number;
-    cedula: string;
-    digito_verificador: string;
-    nombre: string;
-    metodo_pago: string;
-    estado: string;
-    telefono: string | null;
-    direccion: string | null;
-    localidad: string | null;
-    email: string | null;
-    subcategoria: string | null;
-    tanda: string | null;
-    fecha_baja: string | Date | null;
-}
 
 function buildWorksheet(
     workbook: ExcelJS.Workbook,
     sheetName: string,
     titulo: string,
     subtitulo: string,
-    socios: SocioCanastaRow[],
+    socios: SocioCanasta[],
     anio: number
 ) {
     const ws = workbook.addWorksheet(sheetName, {
@@ -56,8 +46,8 @@ function buildWorksheet(
 
     ws.columns = [
         { key: 'num', width: 5 },
-        { key: 'nombre', width: 31 },
         { key: 'cedula', width: 17 },
+        { key: 'nombre', width: 31 },
         { key: 'telefono', width: 20 },
         { key: 'email', width: 30 },
         { key: 'direccion', width: 33 },
@@ -82,7 +72,7 @@ function buildWorksheet(
 
     ws.mergeCells('A2:G2');
     const c2 = ws.getCell('A2');
-    c2.value = `${subtitulo}  |  Total: ${socios.length} socios (incluye ${totalBajas} baja${totalBajas === 1 ? '' : 's'} ${anio})  |  Con datos por completar: ${faltanDatos}  |  Orden alfabético por apellido`;
+    c2.value = `${subtitulo}  |  Total: ${socios.length} socios (incluye ${totalBajas} baja${totalBajas === 1 ? '' : 's'} ${anio})  |  Con datos por completar: ${faltanDatos}  |  Ordenado por Cédula de Identidad (menor a mayor)`;
     c2.font = { name: fontName, size: 9.5, italic: true, color: { argb: 'FF475569' } };
     c2.alignment = { horizontal: 'left', vertical: 'middle' };
     ws.getRow(2).height = 18;
@@ -90,7 +80,7 @@ function buildWorksheet(
     // Fila 3: Separador / instrucción
     ws.mergeCells('A3:G3');
     const c3 = ws.getCell('A3');
-    c3.value = 'INSTRUCCIONES: Verificar y actualizar teléfono, correo electrónico y dirección al momento de entregar la canasta de fin de año.';
+    c3.value = 'INSTRUCCIONES: Verificar y actualizar teléfono, correo electrónico y dirección al momento de entregar la canasta navideña.';
     c3.font = { name: fontName, size: 8.5, bold: true, color: { argb: 'FF8B0000' } };
     c3.alignment = { horizontal: 'left', vertical: 'middle' };
     ws.getRow(3).height = 16;
@@ -99,8 +89,8 @@ function buildWorksheet(
     const headerRow = ws.getRow(4);
     headerRow.values = [
         '#',
-        'NOMBRE Y APELLIDO',
         'CÉDULA',
+        'NOMBRE Y APELLIDO',
         'TELÉFONO / CELULAR',
         'CORREO ELECTRÓNICO',
         'DIRECCIÓN Y LOCALIDAD',
@@ -123,7 +113,7 @@ function buildWorksheet(
             fgColor: { argb: 'FF002B49' },
         };
         cell.alignment = {
-            horizontal: colNumber === 1 || colNumber === 3 || colNumber === 7 ? 'center' : 'left',
+            horizontal: colNumber === 1 || colNumber === 2 || colNumber === 7 ? 'center' : 'left',
             vertical: 'middle',
             wrapText: true,
         };
@@ -137,10 +127,10 @@ function buildWorksheet(
         right: { style: 'thin', color: { argb: 'FF64748B' } },
     };
 
-    // Filas de socios con renglones amplios (48pt ≈ 1.7 cm) para escritura manuscrita
+    // Filas de socios con renglones amplios (64pt ≈ 2.25 cm) para escritura manuscrita
     socios.forEach((socio, idx) => {
         const row = ws.getRow(5 + idx);
-        row.height = 48;
+        row.height = 64;
 
         const nombreFormateado = formatearNombreApellidoPrimero(socio.nombre).toUpperCase();
         const nombreTexto =
@@ -156,8 +146,8 @@ function buildWorksheet(
 
         row.values = [
             idx + 1,
-            nombreTexto,
             cedulaTexto,
+            nombreTexto,
             telefonoTexto,
             emailTexto,
             direccionTexto,
@@ -180,14 +170,14 @@ function buildWorksheet(
                     argb:
                         colNumber === 7
                             ? 'FF64748B'
-                            : socio.estado === 'baja' && colNumber === 2
+                            : socio.estado === 'baja' && colNumber === 3
                                 ? 'FF991B1B'
                                 : 'FF0F172A',
                 },
             };
 
             cell.alignment = {
-                horizontal: colNumber === 1 || colNumber === 3 ? 'center' : 'left',
+                horizontal: colNumber === 1 || colNumber === 2 ? 'center' : 'left',
                 vertical: 'top',
                 wrapText: true,
             };
@@ -198,7 +188,7 @@ function buildWorksheet(
                 cell.fill = {
                     type: 'pattern',
                     pattern: 'solid',
-                    fgColor: { argb: 'FFFFFBEB' }, // Amarillo muy suave para detectar faltantes al instante
+                    fgColor: { argb: 'FFFFFBEB' },
                 };
             } else if (isEven) {
                 cell.fill = {
@@ -211,7 +201,7 @@ function buildWorksheet(
     });
 
     // Pie de página para impresión
-    ws.headerFooter.oddFooter = `&L${sheetName} - Canastas ${anio}&CActualización de Datos de Socios&RPágina &P de &N`;
+    ws.headerFooter.oddFooter = `&L${sheetName} - Canastas Navideñas ${anio}&CActualización de Datos de Socios&RPágina &P de &N`;
 }
 
 export async function GET(request: NextRequest) {
@@ -237,6 +227,7 @@ export async function GET(request: NextRequest) {
                 email,
                 subcategoria,
                 tanda,
+                motivo_baja,
                 fecha_baja
             FROM socios
             WHERE estado = 'activo'
@@ -245,50 +236,24 @@ export async function GET(request: NextRequest) {
                    AND (EXTRACT(YEAR FROM fecha_baja) = ${anio} OR fecha_baja IS NULL)
                    AND COALESCE(LOWER(motivo_baja), '') NOT LIKE '%duplicado%'
                )
-        `) as SocioCanastaRow[];
-
-        const generales = rows
-            .filter((s) => !s.tanda)
-            .sort((a, b) => compararPorPrimerApellido(a.nombre, b.nombre));
-
-        const tanda1 = rows
-            .filter((s) => s.tanda === 'tanda_1')
-            .sort((a, b) => compararPorPrimerApellido(a.nombre, b.nombre));
-
-        const tanda2 = rows
-            .filter((s) => s.tanda === 'tanda_2')
-            .sort((a, b) => compararPorPrimerApellido(a.nombre, b.nombre));
+        `) as SocioCanasta[];
 
         const workbook = new ExcelJS.Workbook();
         workbook.creator = 'Círculo Policial San José';
         workbook.created = new Date();
 
-        buildWorksheet(
-            workbook,
-            'Socios Generales',
-            `LISTA CANASTAS ${anio} — SOCIOS GENERALES`,
-            'Descuento por Jefatura, Transferencia BROU, Cobrador a Domicilio y Particulares',
-            generales,
-            anio
-        );
-
-        buildWorksheet(
-            workbook,
-            'Tanda 1',
-            `LISTA CANASTAS ${anio} — ESCUELA POLICIAL (TANDA 1)`,
-            'Alumnos / Egresados pertenecientes a Tanda 1',
-            tanda1,
-            anio
-        );
-
-        buildWorksheet(
-            workbook,
-            'Tanda 2',
-            `LISTA CANASTAS ${anio} — ESCUELA POLICIAL (TANDA 2)`,
-            'Alumnos / Egresados pertenecientes a Tanda 2',
-            tanda2,
-            anio
-        );
+        for (const lista of ORDEN_LISTAS_CANASTA as readonly TipoListaCanasta[]) {
+            const sociosLista = filtrarYOrdenarListaCanasta(rows, lista);
+            const config = getConfigListaCanasta(lista, anio);
+            buildWorksheet(
+                workbook,
+                config.sheetName,
+                config.titulo,
+                config.subtitulo,
+                sociosLista,
+                anio
+            );
+        }
 
         const buffer = await workbook.xlsx.writeBuffer();
 

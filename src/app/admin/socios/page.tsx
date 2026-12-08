@@ -821,7 +821,7 @@ function AdminSociosContent() {
                             size="sm" 
                             className="fw-bold text-white shadow-sm text-nowrap"
                             onClick={() => window.open('/admin/socios/canastas?lista=generales', '_blank')}
-                            title="Abrir las 3 listas de entrega de canastas en formato A4 apaisado y Excel"
+                            title="Abrir las 3 listas de entrega de canastas navideñas ordenadas por cédula para exportar los 3 PDF (Generales, Tanda 1 y Tanda 2) y Excel"
                         >
                             🎁 Listas Canastas A4
                         </Button>
@@ -1026,7 +1026,7 @@ function AdminSociosContent() {
                                         size="sm"
                                         className="fw-bold text-white shadow-sm"
                                         onClick={() => window.open('/admin/socios/canastas?lista=generales', '_blank')}
-                                        title="3 listas (Generales, Tanda 1, Tanda 2) en A4 apaisado con espacio para actualizar datos y firma"
+                                        title="3 listas (Generales, Tanda 1, Tanda 2) ordenadas por cédula de menor a mayor, con exportación de los 3 PDF y Excel"
                                     >
                                         🎁 Canastas A4 Apaisado
                                     </Button>

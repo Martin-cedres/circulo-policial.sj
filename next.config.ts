@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ['jspdf', 'jspdf-autotable'],
   images: {
     unoptimized: true,
     formats: ['image/webp', 'image/avif'],
