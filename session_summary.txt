@@ -1387,3 +1387,21 @@ px tsc --noEmit (exit code 0).
   - Aislada la detección de alumnos de Escuela Policial a `tanda_1` / `tanda_2` (`esTandaEscuela`), preservando la modalidad de cobro real de los socios de Jiu-Jitsu (Jefatura, Transferencia BROU, Cobro Domicilio, etc.) sin mezclarlos con Alumnos EDP ni con Socios Generales.
 - **Verificación**: `npx tsc --noEmit`, `npm run build` (86/86 rutas) y prueba directa de filtrado/ordenamiento y generación PDF (`%PDF-`) para `jiu_jitsu` finalizados sin errores.
 - **Deploy a GitHub y Vercel (2026-12-08)**: Commit y push de la nueva categoría Socios Jiu-Jitsu en el padrón y en las listas de canastas navideñas (4 PDFs y 4 pestañas Excel).
+
+---
+### [2026-12-11] Consulta y estrategia de filtrado de socios de Jiu-Jitsu
+- Se inspeccionó el esquema y datos reales de `socios`, `membership_requests` y `pagos_transferencia` en PostgreSQL (Neon).
+- Se identificó la fecha de ingreso de Andrés Frostte (solicitud 2026-10-28, alta 2026-10-31) y el bloque de socios civiles/transferencia asociados en esa ventana junto al profesor Pablo Esquivel (Jiu-Jitsu).
+- Se propusieron criterios de filtrado inmediato y mejoras de modelo de datos (etiqueta/actividad o notas) para futuros reportes.
+
+---
+### [2026-12-11] Filtros de fecha, categoría Jiu-Jitsu en solicitudes y exportación Padrón A4
+- Verificado que Canastas Navideñas (`src/lib/canastas.ts`, PDF y Excel) ya soportaba la 4ª lista `jiu_jitsu`.
+- Agregada lista aparte `tipo=jiu_jitsu` (`🥋 Jiu-Jitsu`) en `/admin/socios/imprimir` (`src/app/admin/socios/imprimir/page.tsx`) y acceso directo `🥋 Jiu-Jitsu (A4)` en `/admin/socios`.
+- Agregados filtros de **Fecha de alta (Desde / Hasta)**, fecha visible en la tabla, píldora rápida `🥋 Jiu-Jitsu (N)` y corrección de badge/modalidad en vista móvil en `src/app/admin/socios/page.tsx`.
+- Agregado selector de Categoría/Disciplina (con detección automática de "jiu-jitsu" en el mensaje) al aprobar solicitudes web en `src/app/admin/socios/page.tsx` y `src/app/api/admin/socios/solicitudes/route.ts`.
+- Etiquetados en BD como `tanda = 'jiu_jitsu'` los socios confirmados: Pablo Esquivel (ID 229) y Andrés Frostte (ID 230). Validación `npx tsc --noEmit` sin errores.
+
+---
+### [2026-12-11] Etiquetado adicional de socio Jiu-Jitsu
+- Etiquetado **WILLIAM GUSTAVO RODRÍGUEZ** (ID 228, CI 4.142.501-3) con `tanda = 'jiu_jitsu'`. Total actual en lista Jiu-Jitsu: 3 socios (Pablo Esquivel, Andrés Frostte y William Gustavo Rodríguez).

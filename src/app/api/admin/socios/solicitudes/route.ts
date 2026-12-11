@@ -166,6 +166,11 @@ export async function POST(request: NextRequest) {
             const localidadFinal = (body.localidad !== undefined ? body.localidad : req.localidad)?.toString().trim() || 'San José de Mayo';
             const metodoPagoElegido = body.metodo_pago || req.metodo_pago || 'transferencia';
             const enviarEmail = body.enviarEmail !== false;
+            const tandaEnviada = typeof body.tanda === 'string' ? body.tanda.trim() : undefined;
+            const mencionaJiuJitsu = /jiu[\s-]?jitsu|\bbjj\b/i.test(String(req.mensaje || ''));
+            const tandaFinal: string | null = tandaEnviada !== undefined
+                ? (tandaEnviada || null)
+                : (mencionaJiuJitsu ? 'jiu_jitsu' : null);
 
             const { cedula, digito_verificador } = parseCedula(body.cedula || req.cedula);
             const nombreCompleto = `${nombreFinal} ${apellidoFinal}`.trim().toUpperCase();
@@ -208,18 +213,19 @@ export async function POST(request: NextRequest) {
                         direccion = COALESCE(${direccionFinal}, direccion),
                         localidad = COALESCE(${localidadFinal}, localidad),
                         email = COALESCE(${emailFinal}, email),
-                        subcategoria = ${finalSubcategoria}
+                        subcategoria = ${finalSubcategoria},
+                        tanda = COALESCE(${tandaFinal}, tanda)
                     WHERE id = ${socioId}
                 `;
             } else {
                 const insertResult = await sql`
                     INSERT INTO socios (
                         cedula, digito_verificador, nombre, metodo_pago, estado, carnet_entregado,
-                        telefono, direccion, localidad, email, subcategoria
+                        telefono, direccion, localidad, email, subcategoria, tanda
                     )
                     VALUES (
                         ${cedula}, ${digito_verificador}, ${nombreCompleto}, ${finalMetodoPago}, 'activo', FALSE,
-                        ${telefonoFinal}, ${direccionFinal}, ${localidadFinal}, ${emailFinal}, ${finalSubcategoria}
+                        ${telefonoFinal}, ${direccionFinal}, ${localidadFinal}, ${emailFinal}, ${finalSubcategoria}, ${tandaFinal}
                     )
                     RETURNING id
                 `;

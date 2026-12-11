@@ -28,6 +28,7 @@ interface Socio {
     tanda?: 'tanda_1' | 'tanda_2' | 'jiu_jitsu' | null;
     motivo_baja?: string | null;
     fecha_baja?: string | Date | null;
+    created_at?: string | Date | null;
 }
 
 interface SolicitudWeb {
@@ -80,6 +81,8 @@ function AdminSociosContent() {
     const [metodoFilter, setMetodoFilter] = useState(''); // 'haberes', 'externo', ''
     const [carnetFilter, setCarnetFilter] = useState(''); // 'pendiente', 'entregado', ''
     const [tandaFilter, setTandaFilter] = useState(''); // '', 'tanda_1', 'tanda_2', 'jiu_jitsu', 'general'
+    const [fechaDesde, setFechaDesde] = useState('');
+    const [fechaHasta, setFechaHasta] = useState('');
     const [soloIncompletos, setSoloIncompletos] = useState(false);
     const [alert, setAlert] = useState<{ type: 'success' | 'danger' | 'warning' | 'info', message: string } | null>(null);
 
@@ -110,6 +113,7 @@ function AdminSociosContent() {
         direccion: '',
         localidad: 'San José de Mayo',
         metodo_pago: 'transferencia',
+        tanda: '' as '' | 'tanda_1' | 'tanda_2' | 'jiu_jitsu',
         situacion: '',
         enviarEmail: true,
         yaExiste: false,
@@ -233,6 +237,8 @@ function AdminSociosContent() {
         setMetodoFilter('');
         setCarnetFilter('');
         setTandaFilter('');
+        setFechaDesde('');
+        setFechaHasta('');
         setSoloIncompletos(false);
     };
 
@@ -273,6 +279,9 @@ function AdminSociosContent() {
         if (sol.situacion === 'civil' || sol.situacion === 'retiro' || sol.situacion === 'policia_retirado') {
             if (metodoInicial === 'haberes') metodoInicial = 'transferencia';
         }
+        const tandaInicial: '' | 'tanda_1' | 'tanda_2' | 'jiu_jitsu' = /jiu[\s-]?jitsu|\bbjj\b/i.test(String(sol.mensaje || ''))
+            ? 'jiu_jitsu'
+            : '';
 
         setConfigSolicitud({
             id: sol.id,
@@ -284,6 +293,7 @@ function AdminSociosContent() {
             direccion: sol.direccion || '',
             localidad: sol.localidad || 'San José de Mayo',
             metodo_pago: metodoInicial,
+            tanda: tandaInicial,
             situacion: sol.situacion || '',
             enviarEmail: true,
             yaExiste: !!sol.socio_existente,
@@ -311,6 +321,7 @@ function AdminSociosContent() {
                     direccion: configSolicitud.direccion,
                     localidad: configSolicitud.localidad,
                     metodo_pago: configSolicitud.metodo_pago,
+                    tanda: configSolicitud.tanda || null,
                     enviarEmail: configSolicitud.enviarEmail,
                 })
             });
@@ -755,8 +766,25 @@ function AdminSociosContent() {
                 return false;
             }
         }
+        if (fechaDesde || fechaHasta) {
+            if (!r.created_at) return false;
+            const d = new Date(r.created_at);
+            if (Number.isNaN(d.getTime())) return false;
+            const isoDay = d.toISOString().slice(0, 10);
+            if (fechaDesde && isoDay < fechaDesde) return false;
+            if (fechaHasta && isoDay > fechaHasta) return false;
+        }
         return true;
     });
+
+    const totalJiuJitsuActivos = socios.filter(s => s.estado === 'activo' && s.tanda === 'jiu_jitsu').length;
+
+    const formatFechaAlta = (fechaStr: string | Date | null | undefined) => {
+        if (!fechaStr) return '';
+        const d = new Date(fechaStr);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleDateString('es-UY', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    };
 
     // Separación de listas
     const sociosActivosTodos = sociosFiltrados.filter(s => s.estado === 'activo');
@@ -884,7 +912,7 @@ function AdminSociosContent() {
                     </div>
 
                     <div className="text-muted small">
-                        {(search || metodoFilter || carnetFilter || tandaFilter || soloIncompletos) ? (
+                        {(search || metodoFilter || carnetFilter || tandaFilter || fechaDesde || fechaHasta || soloIncompletos) ? (
                             <span>
                                 Mostrando <strong>{sociosActivos.length}</strong> de <strong>{globalStats.totalActivos}</strong> socios activos 
                                 <button type="button" className="btn btn-link btn-sm p-0 ms-2 text-decoration-none" onClick={limpiarFiltros}>
@@ -1010,12 +1038,56 @@ function AdminSociosContent() {
                                 )}
                                 <button
                                     type="button"
+                                    className={`btn btn-sm rounded-pill px-2.5 py-1 fw-semibold ${tandaFilter === 'jiu_jitsu' ? 'btn-success text-white shadow-sm' : 'btn-light border text-success'}`}
+                                    onClick={() => setTandaFilter(tandaFilter === 'jiu_jitsu' ? '' : 'jiu_jitsu')}
+                                    title="Filtrar socios etiquetados en la disciplina Jiu-Jitsu"
+                                >
+                                    🥋 Jiu-Jitsu ({totalJiuJitsuActivos})
+                                </button>
+                                <button
+                                    type="button"
                                     className={`btn btn-sm rounded-pill px-2.5 py-1 fw-semibold ${soloIncompletos ? 'btn-warning text-dark shadow-sm border border-warning' : 'btn-outline-secondary'}`}
                                     onClick={() => setSoloIncompletos(!soloIncompletos)}
                                     title="Mostrar solo socios a los que les falta teléfono, correo electrónico o dirección"
                                 >
                                     📝 Faltan Datos ({sociosIncompletosCount})
                                 </button>
+                            </div>
+
+                            {/* Filtro por Fecha de Alta */}
+                            <div className="d-flex flex-wrap gap-2 mt-2 pt-2 border-top align-items-center">
+                                <small className="text-muted fw-bold me-1">📅 Fecha de alta:</small>
+                                <div className="d-flex align-items-center gap-1">
+                                    <Label for="fecha-desde" className="mb-0 small text-muted">Desde</Label>
+                                    <Input
+                                        id="fecha-desde"
+                                        type="date"
+                                        bsSize="sm"
+                                        value={fechaDesde}
+                                        onChange={(e) => setFechaDesde(e.target.value)}
+                                        style={{ width: 'auto' }}
+                                    />
+                                </div>
+                                <div className="d-flex align-items-center gap-1">
+                                    <Label for="fecha-hasta" className="mb-0 small text-muted">Hasta</Label>
+                                    <Input
+                                        id="fecha-hasta"
+                                        type="date"
+                                        bsSize="sm"
+                                        value={fechaHasta}
+                                        onChange={(e) => setFechaHasta(e.target.value)}
+                                        style={{ width: 'auto' }}
+                                    />
+                                </div>
+                                {(fechaDesde || fechaHasta) && (
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm btn-outline-secondary py-0 px-2"
+                                        onClick={() => { setFechaDesde(''); setFechaHasta(''); }}
+                                    >
+                                        Limpiar fechas
+                                    </button>
+                                )}
                             </div>
 
                             {/* Accesos directos y filtros rápidos */}
@@ -1057,6 +1129,9 @@ function AdminSociosContent() {
                                     </Button>
                                     <Button color="warning" outline size="sm" className="fw-bold text-dark" onClick={() => window.open('/admin/socios/imprimir?tipo=externo', '_blank')}>
                                         💵 Pago por Fuera (A4)
+                                    </Button>
+                                    <Button color="success" outline size="sm" className="fw-bold" onClick={() => window.open('/admin/socios/imprimir?tipo=jiu_jitsu', '_blank')}>
+                                        🥋 Jiu-Jitsu (A4)
                                     </Button>
                                     <Button 
                                         color="success" 
@@ -1167,10 +1242,11 @@ function AdminSociosContent() {
                                                                     </Badge>
                                                                 )}
                                                             </div>
-                                                            {(socio.telefono || socio.direccion) && (
-                                                                <div className="text-muted text-truncate mt-1" style={{ fontSize: '0.78rem', maxWidth: '360px' }} title={`${socio.telefono ? socio.telefono : ''} ${socio.direccion ? ' - ' + socio.direccion : ''}`}>
+                                                            {(socio.telefono || socio.direccion || socio.created_at) && (
+                                                                <div className="text-muted text-truncate mt-1" style={{ fontSize: '0.78rem', maxWidth: '420px' }} title={`${socio.telefono ? socio.telefono : ''} ${socio.direccion ? ' - ' + socio.direccion : ''}`}>
                                                                     {socio.telefono && <span className="me-2">📞 {socio.telefono}</span>}
-                                                                    {socio.direccion && <span>📍 {socio.direccion}{socio.localidad ? `, ${socio.localidad}` : ''}</span>}
+                                                                    {socio.direccion && <span className="me-2">📍 {socio.direccion}{socio.localidad ? `, ${socio.localidad}` : ''}</span>}
+                                                                    {socio.created_at && <span>📅 Alta: {formatFechaAlta(socio.created_at)}</span>}
                                                                 </div>
                                                             )}
                                                         </td>
@@ -1314,6 +1390,11 @@ function AdminSociosContent() {
                                                                     Escuela T2
                                                                 </Badge>
                                                             )}
+                                                            {socio.tanda === 'jiu_jitsu' && (
+                                                                <Badge pill style={{ backgroundColor: '#DCFCE7', color: '#166534', border: '1px solid #BBF7D0', fontSize: '0.72rem' }}>
+                                                                    Jiu-Jitsu
+                                                                </Badge>
+                                                            )}
                                                             <Badge color="success" pill style={{ fontSize: '0.72rem' }}>
                                                                 Activo
                                                             </Badge>
@@ -1337,7 +1418,7 @@ function AdminSociosContent() {
                                                             <Badge color="warning" pill className="text-dark" style={{ padding: '0.3rem 0.6rem', backgroundColor: '#FFF3CD', border: '1px solid #FFEBA8', fontSize: '0.75rem' }}>
                                                                 🛵 Cobro Domicilio ($140)
                                                             </Badge>
-                                                        ) : socio.subcategoria === 'escuela_policia' || socio.tanda ? (
+                                                        ) : socio.subcategoria === 'escuela_policia' || esTandaEscuela(socio.tanda) ? (
                                                             <Badge pill style={{ padding: '0.3rem 0.6rem', fontSize: '0.75rem', backgroundColor: '#F3E8FF', color: '#6B21A8', border: '1px solid #DDD6FE' }}>
                                                                 👮 Alumnos Cobro EDP ($140)
                                                             </Badge>
@@ -2420,6 +2501,24 @@ function AdminSociosContent() {
                                 </FormGroup>
                             </Col>
                         </Row>
+
+                        <FormGroup className="p-3 rounded border bg-light mb-3">
+                            <Label for="cfg-tanda" className="fw-bold text-dark d-block mb-1">
+                                🏷️ Categoría / Disciplina (opcional):
+                            </Label>
+                            <Input
+                                id="cfg-tanda"
+                                type="select"
+                                value={configSolicitud.tanda}
+                                onChange={(e) => setConfigSolicitud({ ...configSolicitud, tanda: e.target.value as '' | 'tanda_1' | 'tanda_2' | 'jiu_jitsu' })}
+                                className="form-select fw-semibold"
+                            >
+                                <option value="">Socio General</option>
+                                <option value="jiu_jitsu">🥋 Socios Jiu-Jitsu</option>
+                                <option value="tanda_1">Escuela Policial - Tanda 1</option>
+                                <option value="tanda_2">Escuela Policial - Tanda 2</option>
+                            </Input>
+                        </FormGroup>
 
                         <FormGroup className="p-3 rounded border bg-light mb-3">
                             <Label for="cfg-metodo" className="fw-bold text-dark d-block mb-1">

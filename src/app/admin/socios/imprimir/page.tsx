@@ -21,13 +21,19 @@ interface Socio {
     tanda?: string | null;
 }
 
+type TipoPadron = 'total' | 'jefatura' | 'externo' | 'jiu_jitsu';
+
+function isTipoPadron(val: string | null): val is TipoPadron {
+    return val === 'total' || val === 'jefatura' || val === 'externo' || val === 'jiu_jitsu';
+}
+
 function ImprimirSociosContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
 
-    const tipoParam = searchParams.get('tipo') || 'total'; // 'total', 'jefatura', 'externo'
-    const [tipo, setTipo] = useState<'total' | 'jefatura' | 'externo'>(
-        (tipoParam === 'jefatura' || tipoParam === 'externo') ? tipoParam : 'total'
+    const tipoParam = searchParams.get('tipo') || 'total';
+    const [tipo, setTipo] = useState<TipoPadron>(
+        isTipoPadron(tipoParam) ? tipoParam : 'total'
     );
 
     const [socios, setSocios] = useState<Socio[]>([]);
@@ -35,7 +41,7 @@ function ImprimirSociosContent() {
     const [fechaEmision, setFechaEmision] = useState('');
 
     useEffect(() => {
-        if (tipoParam === 'jefatura' || tipoParam === 'externo' || tipoParam === 'total') {
+        if (isTipoPadron(tipoParam)) {
             setTipo(tipoParam);
         }
     }, [tipoParam]);
@@ -76,6 +82,7 @@ function ImprimirSociosContent() {
     const sociosFiltrados = socios.filter(s => {
         if (tipo === 'jefatura') return s.metodo_pago === 'haberes';
         if (tipo === 'externo') return s.metodo_pago === 'externo';
+        if (tipo === 'jiu_jitsu') return s.tanda === 'jiu_jitsu';
         return true; // 'total'
     });
 
@@ -99,6 +106,13 @@ function ImprimirSociosContent() {
                     badgeLabel: 'Pago por Fuera',
                     badgeClass: 'badge-externo'
                 };
+            case 'jiu_jitsu':
+                return {
+                    titulo: 'PADRÓN DE SOCIOS — DISCIPLINA JIU-JITSU',
+                    subtitulo: 'Listado oficial de socios activos vinculados a la disciplina Jiu-Jitsu',
+                    badgeLabel: 'Jiu-Jitsu',
+                    badgeClass: 'badge-jiujitsu'
+                };
             case 'total':
             default:
                 return {
@@ -112,7 +126,7 @@ function ImprimirSociosContent() {
 
     const config = getHeaderConfig();
 
-    const handleCambiarTipo = (nuevoTipo: 'total' | 'jefatura' | 'externo') => {
+    const handleCambiarTipo = (nuevoTipo: TipoPadron) => {
         setTipo(nuevoTipo);
         router.replace(`/admin/socios/imprimir?tipo=${nuevoTipo}`);
     };
@@ -161,6 +175,11 @@ function ImprimirSociosContent() {
                         color: #c2410c !important;
                         border: 1px solid #ffedd5 !important;
                     }
+                    .badge-jiujitsu {
+                        background-color: #dcfce7 !important;
+                        color: #166534 !important;
+                        border: 1px solid #bbf7d0 !important;
+                    }
                 }
 
                 .badge-custom {
@@ -189,6 +208,11 @@ function ImprimirSociosContent() {
                     background-color: #fff7ed;
                     color: #c2410c;
                     border: 1px solid #ffedd5;
+                }
+                .badge-jiujitsu {
+                    background-color: #dcfce7;
+                    color: #166534;
+                    border: 1px solid #bbf7d0;
                 }
             `}</style>
 
@@ -224,6 +248,13 @@ function ImprimirSociosContent() {
                             onClick={() => handleCambiarTipo('externo')}
                         >
                             💵 Pago por Fuera ({socios.filter(s => s.metodo_pago === 'externo').length})
+                        </button>
+                        <button
+                            type="button"
+                            className={`btn ${tipo === 'jiu_jitsu' ? 'btn-success' : 'btn-outline-success'}`}
+                            onClick={() => handleCambiarTipo('jiu_jitsu')}
+                        >
+                            🥋 Jiu-Jitsu ({socios.filter(s => s.tanda === 'jiu_jitsu').length})
                         </button>
                     </div>
 
@@ -310,6 +341,9 @@ function ImprimirSociosContent() {
                                 </td>
                                 <td className="text-uppercase fw-semibold">
                                     {socio.nombre}
+                                    {socio.tanda === 'jiu_jitsu' && tipo !== 'jiu_jitsu' && (
+                                        <span className="badge-custom badge-jiujitsu ms-2">Jiu-Jitsu</span>
+                                    )}
                                 </td>
                                 <td className="text-center">
                                     {socio.metodo_pago === 'haberes' ? (
