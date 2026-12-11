@@ -107,11 +107,11 @@ export function buildCanastasPdfBuffer({
             return [String(index + 1), cedula, nombre, tel, mail, dir, ''];
         });
 
-        const minCellHeight = altura === 'extra' ? 27 : 22;
+        const minCellHeight = altura === 'extra' ? 32 : 26;
 
         autoTable(doc, {
-            startY: 32,
-            margin: { top: 32, right: 10, bottom: 14, left: 10 },
+            startY: 34,
+            margin: { top: 34, right: 10, bottom: 14, left: 10 },
             showHead: 'everyPage',
             rowPageBreak: 'avoid',
             theme: 'grid',
@@ -129,32 +129,32 @@ export function buildCanastasPdfBuffer({
             body: bodyRows,
             styles: {
                 font: 'helvetica',
-                fontSize: 8.5,
+                fontSize: 12.5,
                 textColor: [15, 23, 42],
                 lineColor: [71, 85, 105],
                 lineWidth: 0.25,
                 valign: 'top',
                 overflow: 'linebreak',
-                cellPadding: { top: 2.2, right: 2.2, bottom: 5, left: 2.2 },
+                cellPadding: { top: 2.4, right: 2.2, bottom: 6, left: 2.2 },
                 minCellHeight,
             },
             headStyles: {
                 fillColor: [0, 43, 73],
                 textColor: [255, 255, 255],
                 fontStyle: 'bold',
-                fontSize: 8.2,
-                minCellHeight: 9,
+                fontSize: 10.5,
+                minCellHeight: 11,
                 valign: 'middle',
-                cellPadding: { top: 2, right: 2, bottom: 2, left: 2 },
+                cellPadding: { top: 2.2, right: 2, bottom: 2.2, left: 2 },
             },
             columnStyles: {
-                0: { cellWidth: 10, halign: 'center', valign: 'middle', fontStyle: 'bold', textColor: [100, 116, 139] },
-                1: { cellWidth: 28, halign: 'center', fontStyle: 'bold' },
-                2: { cellWidth: 52, halign: 'left', fontStyle: 'bold' },
-                3: { cellWidth: 35, halign: 'left' },
-                4: { cellWidth: 52, halign: 'left' },
-                5: { cellWidth: 58, halign: 'left' },
-                6: { cellWidth: 42, halign: 'center' },
+                0: { cellWidth: 11, halign: 'center', valign: 'middle', fontStyle: 'bold', textColor: [100, 116, 139] },
+                1: { cellWidth: 33, halign: 'center', fontStyle: 'bold' },
+                2: { cellWidth: 56, halign: 'left', fontStyle: 'bold' },
+                3: { cellWidth: 36, halign: 'left' },
+                4: { cellWidth: 52, halign: 'left', fontSize: 10.5 },
+                5: { cellWidth: 53, halign: 'left', fontSize: 11.5 },
+                6: { cellWidth: 36, halign: 'center' },
             },
             didParseCell: (data: CellHookData) => {
                 if (data.section === 'head') {
@@ -191,7 +191,7 @@ export function buildCanastasPdfBuffer({
                     data.cell.styles.fillColor = [255, 251, 235];
                     data.cell.styles.textColor = [180, 83, 9];
                     data.cell.styles.fontStyle = 'italic';
-                    data.cell.styles.fontSize = 7.6;
+                    data.cell.styles.fontSize = 10.5;
                 }
             },
             didDrawCell: (data: CellHookData) => {
@@ -231,41 +231,41 @@ export function buildCanastasPdfBuffer({
         }
 
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(12);
+        doc.setFontSize(14.5);
         doc.setTextColor(0, 43, 73);
         doc.text('CÍRCULO POLICIAL GENERAL JOSÉ ARTIGAS — SAN JOSÉ', textStartX, 12);
 
-        doc.setFontSize(10);
+        doc.setFontSize(12);
         doc.setTextColor(139, 0, 0);
-        doc.text(config.titulo, textStartX, 17.5);
+        doc.text(config.titulo, textStartX, 18.2);
 
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(7.8);
+        doc.setFontSize(9.5);
         doc.setTextColor(71, 85, 105);
-        doc.text('Ordenado por Cédula de Identidad (menor a mayor)', textStartX, 22.5);
+        doc.text('Ordenado por Cédula de Identidad (menor a mayor)', textStartX, 24);
 
         // Bloque derecho de resumen
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8);
+        doc.setFontSize(10);
         doc.setTextColor(15, 23, 42);
         doc.text(resumenTotal, 287, 12, { align: 'right' });
 
         doc.setTextColor(180, 83, 9);
-        doc.text(`Con datos a completar: ${faltanDatos}`, 287, 17, { align: 'right' });
+        doc.text(`Con datos a completar: ${faltanDatos}`, 287, 17.8, { align: 'right' });
 
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(7.6);
+        doc.setFontSize(9);
         doc.setTextColor(100, 116, 139);
-        doc.text(`Emisión: ${fechaEmision}`, 287, 22, { align: 'right' });
+        doc.text(`Emisión: ${fechaEmision}`, 287, 23.5, { align: 'right' });
 
         // Línea divisoria dorada institucional
         doc.setDrawColor(212, 175, 55);
         doc.setLineWidth(0.7);
-        doc.line(10, 26.5, 287, 26.5);
+        doc.line(10, 28.5, 287, 28.5);
 
         // Pie de página
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(7.5);
+        doc.setFontSize(9.5);
         doc.setTextColor(100, 116, 139);
         doc.text(
             `Círculo Policial San José · ${config.nombreCorto} · Canastas Navideñas ${anio} · Celdas sombreadas = dato faltante`,

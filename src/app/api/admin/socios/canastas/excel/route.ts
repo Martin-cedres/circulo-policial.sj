@@ -45,13 +45,13 @@ function buildWorksheet(
     });
 
     ws.columns = [
-        { key: 'num', width: 5 },
-        { key: 'cedula', width: 17 },
-        { key: 'nombre', width: 31 },
-        { key: 'telefono', width: 20 },
-        { key: 'email', width: 30 },
-        { key: 'direccion', width: 33 },
-        { key: 'firma', width: 27 },
+        { key: 'num', width: 6 },
+        { key: 'cedula', width: 21 },
+        { key: 'nombre', width: 38 },
+        { key: 'telefono', width: 24 },
+        { key: 'email', width: 36 },
+        { key: 'direccion', width: 40 },
+        { key: 'firma', width: 30 },
     ];
 
     const fontName = 'Arial';
@@ -60,9 +60,9 @@ function buildWorksheet(
     ws.mergeCells('A1:G1');
     const c1 = ws.getCell('A1');
     c1.value = `CÍRCULO POLICIAL GENERAL JOSÉ ARTIGAS — ${titulo}`;
-    c1.font = { name: fontName, size: 13, bold: true, color: { argb: 'FF002B49' } };
+    c1.font = { name: fontName, size: 17, bold: true, color: { argb: 'FF002B49' } };
     c1.alignment = { horizontal: 'left', vertical: 'middle' };
-    ws.getRow(1).height = 24;
+    ws.getRow(1).height = 30;
 
     // Fila 2: Subtítulo + resumen
     const totalBajas = socios.filter((s) => s.estado === 'baja').length;
@@ -73,17 +73,17 @@ function buildWorksheet(
     ws.mergeCells('A2:G2');
     const c2 = ws.getCell('A2');
     c2.value = `${subtitulo}  |  Total: ${socios.length} socios (incluye ${totalBajas} baja${totalBajas === 1 ? '' : 's'} ${anio})  |  Con datos por completar: ${faltanDatos}  |  Ordenado por Cédula de Identidad (menor a mayor)`;
-    c2.font = { name: fontName, size: 9.5, italic: true, color: { argb: 'FF475569' } };
+    c2.font = { name: fontName, size: 12.5, italic: true, color: { argb: 'FF475569' } };
     c2.alignment = { horizontal: 'left', vertical: 'middle' };
-    ws.getRow(2).height = 18;
+    ws.getRow(2).height = 24;
 
     // Fila 3: Separador / instrucción
     ws.mergeCells('A3:G3');
     const c3 = ws.getCell('A3');
     c3.value = 'INSTRUCCIONES: Verificar y actualizar teléfono, correo electrónico y dirección al momento de entregar la canasta navideña.';
-    c3.font = { name: fontName, size: 8.5, bold: true, color: { argb: 'FF8B0000' } };
+    c3.font = { name: fontName, size: 11.5, bold: true, color: { argb: 'FF8B0000' } };
     c3.alignment = { horizontal: 'left', vertical: 'middle' };
-    ws.getRow(3).height = 16;
+    ws.getRow(3).height = 22;
 
     // Fila 4: Cabecera de tabla
     const headerRow = ws.getRow(4);
@@ -96,7 +96,7 @@ function buildWorksheet(
         'DIRECCIÓN Y LOCALIDAD',
         'FIRMA RETIRO CANASTA',
     ];
-    headerRow.height = 26;
+    headerRow.height = 34;
 
     const headerBorder: Partial<ExcelJS.Borders> = {
         top: { style: 'medium', color: { argb: 'FF002B49' } },
@@ -106,7 +106,7 @@ function buildWorksheet(
     };
 
     headerRow.eachCell((cell, colNumber) => {
-        cell.font = { name: fontName, size: 9.5, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.font = { name: fontName, size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
         cell.fill = {
             type: 'pattern',
             pattern: 'solid',
@@ -127,10 +127,10 @@ function buildWorksheet(
         right: { style: 'thin', color: { argb: 'FF64748B' } },
     };
 
-    // Filas de socios con renglones amplios (64pt ≈ 2.25 cm) para escritura manuscrita
+    // Filas de socios con renglones amplios (78pt ≈ 2.75 cm) para escritura manuscrita y fuente grande
     socios.forEach((socio, idx) => {
         const row = ws.getRow(5 + idx);
-        row.height = 64;
+        row.height = 78;
 
         const nombreFormateado = formatearNombreApellidoPrimero(socio.nombre).toUpperCase();
         const nombreTexto =
@@ -164,7 +164,7 @@ function buildWorksheet(
 
             cell.font = {
                 name: fontName,
-                size: colNumber === 7 ? 8.5 : 9.5,
+                size: colNumber === 7 ? 12 : 14,
                 bold: colNumber === 1 || colNumber === 2 || colNumber === 3,
                 color: {
                     argb:

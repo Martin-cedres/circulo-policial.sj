@@ -1405,3 +1405,11 @@ px tsc --noEmit (exit code 0).
 ---
 ### [2026-12-11] Etiquetado adicional de socio Jiu-Jitsu
 - Etiquetado **WILLIAM GUSTAVO RODRÍGUEZ** (ID 228, CI 4.142.501-3) con `tanda = 'jiu_jitsu'`. Total actual en lista Jiu-Jitsu: 3 socios (Pablo Esquivel, Andrés Frostte y William Gustavo Rodríguez).
+
+---
+### [2026-12-11] Etiquetado adicional de socia Jiu-Jitsu
+- Etiquetada **ROMINA SELLANES SELLANES** (ID 232, CI 5.908.438-8) con `tanda = 'jiu_jitsu'`. Total actual en lista Jiu-Jitsu: 4 socios.
+
+---
+### [2026-12-11] Ampliación de fuentes (~50%) en listas de entrega de canastas
+- Aumentadas las fuentes y ajustados anchos/alturas de renglón en PDF (`src/lib/canastasPdf.ts`), Excel (`src/app/api/admin/socios/canastas/excel/route.ts`) y vista web/impresión A4 (`src/app/admin/socios/canastas/page.tsx`).

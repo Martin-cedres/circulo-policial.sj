@@ -152,7 +152,7 @@ function CanastasSociosContent() {
     };
 
     const config = getConfigListaCanasta(lista, anioActual);
-    const rowMinHeight = alturaRenglon === 'extra' ? '98px' : '78px';
+    const rowMinHeight = alturaRenglon === 'extra' ? '118px' : '96px';
 
     return (
         <div
@@ -206,19 +206,19 @@ function CanastasSociosContent() {
                 .tabla-canastas th {
                     background-color: #002B49;
                     color: #ffffff;
-                    font-size: 0.78rem;
+                    font-size: 1.05rem;
                     text-transform: uppercase;
                     letter-spacing: 0.3px;
-                    padding: 8px 6px;
+                    padding: 9px 6px;
                     border: 1px solid #002B49;
                     vertical-align: middle;
                 }
 
                 .tabla-canastas td {
                     border: 1px solid #475569;
-                    padding: 7px 8px;
+                    padding: 8px 8px;
                     vertical-align: top;
-                    font-size: 0.84rem;
+                    font-size: 1.22rem;
                     word-wrap: break-word;
                     overflow-wrap: break-word;
                 }
@@ -241,7 +241,7 @@ function CanastasSociosContent() {
                 }
 
                 .dato-faltante-hint {
-                    font-size: 0.72rem;
+                    font-size: 1.02rem;
                     color: #b45309;
                     font-style: italic;
                 }
@@ -249,16 +249,16 @@ function CanastasSociosContent() {
                 .linea-escritura {
                     border-bottom: 1px dotted #94a3b8;
                     margin-top: auto;
-                    padding-top: 22px;
+                    padding-top: 24px;
                     width: 100%;
                 }
 
                 .badge-baja-anio {
                     display: inline-block;
-                    margin-top: 3px;
-                    padding: 1px 6px;
+                    margin-top: 4px;
+                    padding: 2px 7px;
                     border-radius: 4px;
-                    font-size: 0.65rem;
+                    font-size: 0.9rem;
                     font-weight: 700;
                     background-color: #fee2e2;
                     color: #991b1b;
@@ -415,19 +415,19 @@ function CanastasSociosContent() {
                         />
                     </div>
                     <div>
-                        <h1 className="m-0 fw-bold" style={{ color: '#002B49', fontSize: '1.15rem' }}>
+                        <h1 className="m-0 fw-bold" style={{ color: '#002B49', fontSize: '1.45rem' }}>
                             CÍRCULO POLICIAL GENERAL JOSÉ ARTIGAS — SAN JOSÉ
                         </h1>
-                        <h2 className="m-0 fw-bold" style={{ color: '#8B0000', fontSize: '0.98rem' }}>
+                        <h2 className="m-0 fw-bold" style={{ color: '#8B0000', fontSize: '1.2rem' }}>
                             {config.titulo}
                         </h2>
-                        <div className="text-muted" style={{ fontSize: '0.75rem' }}>
+                        <div className="text-muted" style={{ fontSize: '0.95rem' }}>
                             {config.subtitulo} · Ordenado por Cédula de Identidad (menor a mayor)
                         </div>
                     </div>
                 </div>
 
-                <div className="text-end" style={{ fontSize: '0.75rem', lineHeight: 1.35 }}>
+                <div className="text-end" style={{ fontSize: '0.95rem', lineHeight: 1.35 }}>
                     <div>
                         <strong>Total en lista:</strong> {sociosListaActual.length}
                         {totalBajasEnLista > 0 && ` (incluye ${totalBajasEnLista} baja${totalBajasEnLista === 1 ? '' : 's'} ${anioActual})`}
@@ -458,12 +458,12 @@ function CanastasSociosContent() {
                     <thead>
                         <tr>
                             <th className="text-center" style={{ width: '3.5%' }}>#</th>
-                            <th className="text-center" style={{ width: '11%' }}>Cédula</th>
+                            <th className="text-center" style={{ width: '12.5%' }}>Cédula</th>
                             <th style={{ width: '19.5%' }}>Nombre y Apellido</th>
                             <th style={{ width: '13%' }}>Teléfono / Celular</th>
                             <th style={{ width: '18.5%' }}>Correo Electrónico</th>
                             <th style={{ width: '20.5%' }}>Dirección y Localidad</th>
-                            <th className="text-center" style={{ width: '14%' }}>Firma Retiro Canasta</th>
+                            <th className="text-center" style={{ width: '12.5%' }}>Firma Retiro Canasta</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -522,7 +522,7 @@ function CanastasSociosContent() {
                                     >
                                         <div className="celda-contenido" style={{ minHeight: rowMinHeight }}>
                                             {mail ? (
-                                                <div className="dato-actual" style={{ fontSize: '0.78rem' }}>
+                                                <div className="dato-actual" style={{ fontSize: '1.05rem', wordBreak: 'break-word' }}>
                                                     {mail}
                                                 </div>
                                             ) : (
@@ -537,7 +537,7 @@ function CanastasSociosContent() {
                                     >
                                         <div className="celda-contenido" style={{ minHeight: rowMinHeight }}>
                                             {dir ? (
-                                                <div className="dato-actual" style={{ fontSize: '0.79rem' }}>
+                                                <div className="dato-actual" style={{ fontSize: '1.1rem' }}>
                                                     {dir}
                                                 </div>
                                             ) : (
