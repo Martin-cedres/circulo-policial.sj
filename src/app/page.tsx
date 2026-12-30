@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import HeroSection from '@/components/home/HeroSection';
+import CabanasHighlightSection from '@/components/home/CabanasHighlightSection';
 import BeneficiosSanJoseSection from '@/components/home/BeneficiosSanJoseSection';
 import ConveniosSection from '@/components/home/ConveniosSection';
 import NoticiasPreview from '@/components/home/NoticiasPreview';
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 86400; // 24 hours
+export const revalidate = 604800; // 7 días (revalidación bajo demanda al editar)
 
 export default async function Home() {
   const convenios = await getConvenios({ destacadosOnly: true });
@@ -40,6 +41,7 @@ export default async function Home() {
   return (
     <main>
       <HeroSection />
+      <CabanasHighlightSection />
       <ConveniosSection initialConvenios={convenios} />
       <NoticiasPreview />
       <BeneficiosSanJoseSection />

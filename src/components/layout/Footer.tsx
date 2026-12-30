@@ -67,6 +67,7 @@ export default function Footer() {
                         </h6>
                         <ul className="list-unstyled">
                             {[
+                                { name: 'Cabañas en Ordeig', href: '/cabanas' },
                                 { name: 'Beneficios', href: '/beneficios' },
                                 { name: 'Convenios', href: '/convenios' },
                                 { name: 'Asociarse', href: '/asociarse' },

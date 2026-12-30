@@ -2,6 +2,7 @@
 
 import { Container, Row, Col, Card, CardBody } from 'reactstrap';
 import Image from 'next/image';
+import Link from 'next/link';
 import { artiguistaColors } from '@/styles/colors';
 import { motion, useReducedMotion } from 'framer-motion';
 
@@ -10,6 +11,7 @@ interface Beneficio {
     descripcion: string;
     imagen: string;
     alt: string;
+    href?: string;
 }
 
 const beneficiosSanJose: Beneficio[] = [
@@ -21,9 +23,10 @@ const beneficiosSanJose: Beneficio[] = [
     },
     {
         titulo: 'Cabañas en Balneario Ordeig',
-        descripcion: 'Instalaciones recreativas ideales para el descanso familiar en un entorno natural único, con precios exclusivos para nuestros asociados durante todo el año.',
-        imagen: '/images/cabañas-ordeig-circulo-policial-san-jose.webp',
-        alt: 'Galería Cabañas Ordeig',
+        descripcion: 'Instalaciones recreativas sobre Camino Mauricio, a 2 cuadras de la playa, con gran patio arbolado, estacionamiento interior y churrasqueras techadas.',
+        imagen: '/images/cabanas/cabana-ordeig-01.webp',
+        alt: 'Cabañas del Círculo Policial en Balneario Ordeig',
+        href: '/cabanas',
     },
     {
         titulo: 'Convenio Hogar Estudiantil',
@@ -155,6 +158,18 @@ export default function BeneficiosSanJoseSection() {
                                         >
                                             {beneficio.descripcion}
                                         </p>
+                                        {beneficio.href && (
+                                            <Link
+                                                href={beneficio.href}
+                                                className="fw-bold mt-3 align-self-start text-decoration-none"
+                                                style={{
+                                                    color: artiguistaColors.azul,
+                                                    fontSize: 'var(--text-sm)',
+                                                }}
+                                            >
+                                                Ver fotos y reservar →
+                                            </Link>
+                                        )}
                                     </CardBody>
                                 </Card>
                             </motion.div>

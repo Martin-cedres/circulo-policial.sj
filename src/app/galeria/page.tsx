@@ -28,9 +28,27 @@ const fotosGaleria: FotoGaleria[] = [
         categoria: 'sede',
     },
     {
-        src: '/images/cabañas-ordeig-circulo-policial-san-jose.webp',
-        alt: 'Cabañas Ordeig',
-        caption: 'Cabañas en Balneario Ordeig',
+        src: '/images/cabanas/cabana-ordeig-01.webp',
+        alt: 'Entrada Casa Luis I. Ordeig del Círculo Policial San José',
+        caption: 'Cabañas en Balneario Ordeig - Entrada y parque',
+        categoria: 'cabanas',
+    },
+    {
+        src: '/images/cabanas/cabana-ordeig-02.webp',
+        alt: 'Juegos infantiles en el parque de las cabañas en Balneario Ordeig',
+        caption: 'Cabañas en Balneario Ordeig - Juegos infantiles y sombra',
+        categoria: 'cabanas',
+    },
+    {
+        src: '/images/cabanas/cabana-ordeig-05.webp',
+        alt: 'Galería techada y churrasquera en las cabañas de Balneario Ordeig',
+        caption: 'Cabañas en Balneario Ordeig - Galería techada y churrasquera',
+        categoria: 'cabanas',
+    },
+    {
+        src: '/images/cabanas/cabana-ordeig-10.webp',
+        alt: 'Cocina equipada en las cabañas del Círculo Policial en Balneario Ordeig',
+        caption: 'Cabañas en Balneario Ordeig - Cocina totalmente equipada',
         categoria: 'cabanas',
     },
     {

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Container, Row, Col } from 'reactstrap';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { Check, ArrowRight } from 'lucide-react';
 import { artiguistaColors } from '@/styles/colors';
 import AnimatedSection from '@/components/AnimatedSection';
 import PageMasthead from '@/components/layout/PageMasthead';
@@ -19,6 +19,10 @@ interface Servicio {
     imagen: string;
     alt: string;
     items: string[];
+    cta?: {
+        label: string;
+        href: string;
+    };
 }
 
 const servicios: Servicio[] = [
@@ -38,15 +42,19 @@ const servicios: Servicio[] = [
     {
         titulo: 'Cabañas en Balneario Ordeig',
         descripcion:
-            'Instalaciones recreativas ideales para el descanso familiar en un entorno natural único, con precios exclusivos para nuestros asociados durante todo el año.',
-        imagen: '/images/cabañas-ordeig-circulo-policial-san-jose.webp',
-        alt: 'Cabañas en Balneario Ordeig',
+            'Ubicadas sobre Camino Mauricio, a solo 2 cuadras de la playa. Disfrutá de un gran parque arbolado con sombra, juegos infantiles, estacionamiento interior y churrasqueras techadas en ambas cabañas.',
+        imagen: '/images/cabanas/cabana-ordeig-01.webp',
+        alt: 'Cabañas en Balneario Ordeig sobre Camino Mauricio',
         items: [
-            'Entorno tranquilo y natural',
-            'Precios preferenciales para socios',
-            'Instalaciones renovadas',
-            'Disponibles para público general',
+            'A 2 cuadras de la playa (Camino Mauricio)',
+            'Gran patio con sombra y juegos infantiles',
+            'Estacionamiento interior y churrasqueras techadas',
+            'Precios preferenciales para socios y público general',
         ],
+        cta: {
+            label: 'Ver fotos, comodidades y reservar',
+            href: '/cabanas',
+        },
     },
     {
         titulo: 'Convenio Hogar Estudiantil',
@@ -166,6 +174,23 @@ export default function BeneficiosPage() {
                                                         </Col>
                                                     ))}
                                                 </Row>
+
+                                                {servicio.cta && (
+                                                    <div className="mt-4">
+                                                        <Link
+                                                            href={servicio.cta.href}
+                                                            className="editorial-pill-btn text-white d-inline-flex align-items-center gap-2"
+                                                            style={{
+                                                                backgroundColor: artiguistaColors.azul,
+                                                                padding: '0.7rem 1.5rem',
+                                                                fontSize: 'var(--text-sm)',
+                                                            }}
+                                                        >
+                                                            {servicio.cta.label}
+                                                            <ArrowRight size={16} aria-hidden="true" />
+                                                        </Link>
+                                                    </div>
+                                                )}
                                             </Col>
                                         </Row>
                                     </div>

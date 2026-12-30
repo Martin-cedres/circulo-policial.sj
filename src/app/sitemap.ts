@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getPosts } from '@/lib/blog';
 
-export const revalidate = 86400; // 24 horas
+export const revalidate = 604800; // 7 días (revalidación bajo demanda al editar)
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const baseUrl = 'https://www.circulopolicialsj.org.uy';
@@ -25,6 +25,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             lastModified: new Date(),
             changeFrequency: 'daily',
             priority: 1.0,
+        },
+        {
+            url: `${baseUrl}/cabanas`,
+            lastModified: new Date(),
+            changeFrequency: 'weekly',
+            priority: 0.95,
         },
         {
             url: `${baseUrl}/convenios`,

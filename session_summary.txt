@@ -1413,3 +1413,40 @@ px tsc --noEmit (exit code 0).
 ---
 ### [2026-12-11] Ampliación de fuentes (~50%) en listas de entrega de canastas
 - Aumentadas las fuentes y ajustados anchos/alturas de renglón en PDF (`src/lib/canastasPdf.ts`), Excel (`src/app/api/admin/socios/canastas/excel/route.ts`) y vista web/impresión A4 (`src/app/admin/socios/canastas/page.tsx`).
+
+---
+## 2026-12-20 — Auditoría de consumo Neon y optimización de caché en `circulo-policial-sj`
+- Se identificó la causa raíz del 81,6% de consumo mensual en Neon (CU-hours): el proyecto `emilycreaciones` en Vercel invocaba `GET /` dinámicamente ~cada 3 min 15 seg en bloques horarios al minuto `:31`, impidiendo el auto-suspend de 5 min. El usuario eliminó `emilycreaciones` de Vercel.
+- Se confirmó que Neon está fijado en `0.25 CU` (sin autoscaling).
+- Optimizaciones aplicadas en `circulo-policial-sj`:
+  - `src/app/api/convenios/route.ts`: `GET` ahora usa `getConvenios()` (`unstable_cache`) con `Cache-Control: public, s-maxage=86400, stale-while-revalidate=604800`; se eliminó `initTables` y se movió `getSql()` tras la validación Zod en `POST`.
+  - `src/lib/blog.ts` y `src/lib/convenios.ts`: `revalidate` elevado de `86400` (24h) a `604800` (7 días). `getPostByIdOrSlug` resuelve primero en memoria contra `getPosts(100)` para devolver `null` sin despertar Neon ante slugs inexistentes (si `< 100` posts).
+  - `src/app/page.tsx`, `src/app/convenios/page.tsx`, `src/app/noticias/page.tsx`, `src/app/noticias/[id]/page.tsx`, `src/app/sitemap.ts`: `export const revalidate = 604800;` (1w).
+  - `src/app/api/cron/recordatorio-cuotas/route.ts`: `CRON_SECRET` obligatorio en producción.
+  - `src/app/api/contacto/route.ts` y `src/app/api/socios/route.ts`: eliminado DDL (`CREATE TABLE` / `ALTER TABLE`) en cada `POST` y `getSql()` movido tras la validación.
+- Verificación: `npm run build` exitoso (86/86 páginas estáticas/SSG, rutas principales en `1w / 1y`).
+
+---
+### [2026-12-29] Auditoría y mejora de la Memoria Anual 2026
+- Se contrastó el borrador de la Memoria Anual 2026 contra los archivos del repositorio y datos reales de PostgreSQL (Neon).
+- Hallazgos verificados: 229 socios activos en BD (98 haberes UE 19 Cód. 514 y 131 externos; 30 alumnos EDP en 2 tandas, 6 socios Jiu-Jitsu, 5 bajas), 222 carnets entregados / 7 pendientes, 18 convenios activos/visibles, 29 noticias publicadas en 2026, 20 solicitudes web aprobadas, 9 pagos eBROU confirmados ($U 1.820 / 13 meses-socio) y 905 visitas medidas (25/07–22/11/2026).
+- Se detectaron discrepancias de redacción/alcance en Óptica Florida, Inmobiliaria Montaño, Agroparque, Carnicería Colón, nombres abreviados de vocales, ausencia del Hogar Estudiantil y falta de detalles de convocatoria (10:00/10:30 hs, Ituzaingó 441 y Orden del Día).
+- Se entregó diagnóstico conciso y propuesta revisada de la Memoria Anual lista para Asamblea Ordinaria del 8 de enero de 2027.
+
+- **Ajuste final Memoria Anual 2026 (2026-12-29):** Se omitieron cantidades absolutas de socios dejando solo el porcentaje de crecimiento (+21,2% según padrón digital / nota para ajustar a 21,7% si Tesorería cierra con 1 socio más), se incorporó continuidad del convenio Hogar Estudiantil (gestión de comisiones anteriores), mejoras en red eléctrica y aumento de potencia en salones, membrana líquida en techos, pintura exterior/interior e instalación de aires acondicionados en cabañas de Balneario Ordeig, coordinación directa con Jefatura de Policía para retención de haberes (UE 19 / Cód. 514) y confirmación de asistencia a ambos actos oficiales.
+
+- **Exportación PDF institucional A4 (2026-12-29):** Se generó [memoria-anual-2026.pdf](memoria-anual-2026.pdf) (4 páginas A4, 475,4 KB) vía Chrome headless con diseño institucional artiguista, escudo oficial, tabla de 18 convenios, continuidad del Hogar Estudiantil, mejoras edilicias (red eléctrica/potencia en salones; membrana líquida, pintura y aires en cabañas), proyección 2027 y firmas.
+
+- **Rediseño sobrio de Memoria Anual PDF (2026-12-29):** Se reemplazó [memoria-anual-2026.pdf](memoria-anual-2026.pdf) por una edición clásica y austera sobre fondo blanco (4 páginas A4, 482,2 KB), tipografía Georgia serif, filetes finos en azul marino #0F2A43, tablas formales sin badges de color y escudo oficial limpio.
+- Se eliminó el indicador de cantidad de visitas (905) de la página 2 y se regeneró [memoria-anual-2026.pdf](memoria-anual-2026.pdf) con 3 indicadores equilibrados (4 páginas A4, 480,8 KB).
+- Se eliminó el punto 'Estandarización de Acuerdos' de la página 2 y se regeneró [memoria-anual-2026.pdf](memoria-anual-2026.pdf) (4 páginas A4, 479,9 KB).
+- Se agregó contrato de cobertura de emergencia con UCOR para los salones de la Sede Central en la página 2 y se regeneró [memoria-anual-2026.pdf](memoria-anual-2026.pdf) (4 páginas A4, 480,3 KB).
+
+## 2026-12-29 — Sección destacada y página dedicada /cabanas (Balneario Ordeig)
+- Se optimizaron y convirtieron las 12 fotos reales de `Downloads/cabañas/01.jpeg`..`12.jpeg` a WebP en `public/images/cabanas/cabana-ordeig-01.webp`..`12.webp` (sharp, rotación EXIF, max 1600px, q=82).
+- Se creó `src/lib/cabanas.ts` con datos tipados, teléfono/WhatsApp (`099 342 372`), link de Google Maps (Camino Mauricio, Balneario Ordeig), catálogo de 12 fotos y 8 comodidades basadas en las fotos.
+- Se creó `src/components/home/CabanasHighlightSection.tsx` con copy persuasivo, 4 puntos clave, collage de fotos clickeable y CTAs a `/cabanas` y WhatsApp; integrado justo debajo del Hero en `src/app/page.tsx`.
+- Se creó la página dedicada `/cabanas` (`src/app/cabanas/page.tsx` con Metadata SEO y JSON-LD `LodgingBusiness`, más `src/app/cabanas/CabanasClient.tsx` con resumen rápido, galería filtrable de 12 fotos + Lightbox accesible, 8 comodidades, ubicación y tarjeta de reservas).
+- Se actualizaron `src/components/layout/Header.tsx`, `src/components/layout/Footer.tsx`, `src/app/beneficios/page.tsx`, `src/components/home/BeneficiosSanJoseSection.tsx`, `src/app/galeria/page.tsx` y `src/app/sitemap.ts`.
+- Se agregó `outputFileTracingRoot` y `turbopack.root` en `next.config.ts` para evitar que Next.js tome `C:\Users\LENOVO\package-lock.json` como raíz.
+- Verificación: `eslint` (0 errores/warnings) y `npx tsc --noEmit` (exit 0) aprobados. `next build` local quedó colgado en `Creating an optimized production build ...` y se canceló para no bloquear al usuario.
