@@ -689,7 +689,7 @@ export default function CabanasClient() {
                 </div>
             )}
 
-            <style jsx>{`
+            <style>{`
                 .cabanas-btn-wa,
                 .cabanas-btn-wa-lg,
                 .cabanas-btn-tel,
@@ -765,10 +765,10 @@ export default function CabanasClient() {
                     opacity: 1;
                     background: rgba(1, 11, 26, 0.35);
                 }
-                :global(.cabana-card-img) {
+                .cabana-card-img {
                     transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
                 }
-                .cabana-photo-btn:hover :global(.cabana-card-img) {
+                .cabana-photo-btn:hover .cabana-card-img {
                     transform: scale(1.03);
                 }
                 @media (prefers-reduced-motion: reduce) {
@@ -778,10 +778,10 @@ export default function CabanasClient() {
                     .cabanas-btn-tel-dark,
                     .cabanas-btn-maps,
                     .cabana-photo-overlay,
-                    :global(.cabana-card-img) {
+                    .cabana-card-img {
                         transition: none;
                     }
-                    .cabana-photo-btn:hover :global(.cabana-card-img),
+                    .cabana-photo-btn:hover .cabana-card-img,
                     .cabanas-btn-wa:hover,
                     .cabanas-btn-wa-lg:hover,
                     .cabanas-btn-maps:hover {

@@ -1450,3 +1450,8 @@ px tsc --noEmit (exit code 0).
 - Se actualizaron `src/components/layout/Header.tsx`, `src/components/layout/Footer.tsx`, `src/app/beneficios/page.tsx`, `src/components/home/BeneficiosSanJoseSection.tsx`, `src/app/galeria/page.tsx` y `src/app/sitemap.ts`.
 - Se agregó `outputFileTracingRoot` y `turbopack.root` en `next.config.ts` para evitar que Next.js tome `C:\Users\LENOVO\package-lock.json` como raíz.
 - Verificación: `eslint` (0 errores/warnings) y `npx tsc --noEmit` (exit 0) aprobados. `next build` local quedó colgado en `Creating an optimized production build ...` y se canceló para no bloquear al usuario.
+
+## 2026-12-29 — Fix build colgado por `<style jsx>` en `/cabanas`
+- Causa raíz: `<style jsx>` en `src/app/cabanas/CabanasClient.tsx` provocaba un bucle infinito en `styled-jsx` (`useLightningcss: true`) de SWC en Next.js 16, dejando el build colgado tanto en local como en Vercel (21+ min).
+- Solución: se reemplazó `<style jsx>` por `<style>` estándar en `CabanasClient.tsx` y se limpiaron los selectores `:global(...)` en `CabanasClient.tsx` y `CabanasHighlightSection.tsx`.
+- Verificación: `eslint` (0 errores/warnings) y `npm run build` exit 0 (`✓ Compiled successfully in 60s`, `88/88` páginas estáticas generadas incluyendo `/` y `/cabanas`).

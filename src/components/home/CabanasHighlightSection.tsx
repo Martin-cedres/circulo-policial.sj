@@ -89,23 +89,23 @@ export default function CabanasHighlightSection() {
                     display: block;
                     text-decoration: none;
                 }
-                :global(.cabanas-collage-img) {
+                .cabanas-collage-img {
                     transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
                 }
-                .cabanas-collage-link:hover :global(.cabanas-collage-img) {
+                .cabanas-collage-link:hover .cabanas-collage-img {
                     transform: scale(1.04);
                 }
                 @media (prefers-reduced-motion: reduce) {
                     .cabanas-cta-primary,
                     .cabanas-cta-whatsapp,
-                    :global(.cabanas-collage-img) {
+                    .cabanas-collage-img {
                         transition-duration: 0.01ms;
                     }
                     .cabanas-cta-primary:hover,
                     .cabanas-cta-primary:focus-visible,
                     .cabanas-cta-whatsapp:hover,
                     .cabanas-cta-whatsapp:focus-visible,
-                    .cabanas-collage-link:hover :global(.cabanas-collage-img) {
+                    .cabanas-collage-link:hover .cabanas-collage-img {
                         transform: none;
                     }
                 }
