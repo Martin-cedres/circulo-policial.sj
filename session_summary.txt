@@ -1455,3 +1455,12 @@ px tsc --noEmit (exit code 0).
 - Causa raíz: `<style jsx>` en `src/app/cabanas/CabanasClient.tsx` provocaba un bucle infinito en `styled-jsx` (`useLightningcss: true`) de SWC en Next.js 16, dejando el build colgado tanto en local como en Vercel (21+ min).
 - Solución: se reemplazó `<style jsx>` por `<style>` estándar en `CabanasClient.tsx` y se limpiaron los selectores `:global(...)` en `CabanasClient.tsx` y `CabanasHighlightSection.tsx`.
 - Verificación: `eslint` (0 errores/warnings) y `npm run build` exit 0 (`✓ Compiled successfully in 60s`, `88/88` páginas estáticas generadas incluyendo `/` y `/cabanas`).
+
+## 2026-12-29 — Rediseño moderno de /cabanas (estilo alojamiento costero)
+- Se rediseñó completamente `src/app/cabanas/CabanasClient.tsx` abandonando el layout genérico de masthead + tarjetas cuadradas repetitivas.
+- Nuevo diseño en 4 bloques:
+  1. Hero fotográfico full-bleed con foto principal de Ordeig, titular arquitectónico, CTA directo a WhatsApp y botón para abrir las 12 fotos.
+  2. Mosaico Bento de 5 fotos (estilo Airbnb) + vista desplegable filtrable por ambiente sin cajas pesadas.
+  3. Layout editorial 2 columnas (7/5) con diferenciales y 8 comodidades limpias sin cajitas + mapa embebido de Camino Mauricio, Balneario Ordeig + tarjeta sticky de reserva a la derecha (`099 342 372`, WhatsApp y llamada).
+  4. Lightbox pantalla completa con `backdrop-filter: blur` y tira horizontal de miniaturas navegable.
+- Verificación: `eslint` (0 errores/warnings) y `npm run build` exit 0 (`Compiled successfully in 22.1s`, `89/89` páginas).
